@@ -100,7 +100,7 @@
 @media(min-width:740px){
  .ahead{right:auto;width:calc(100% - 2*var(--edge) - 150px)}
  .afilter{width:400px;box-sizing:border-box}
- .akinds{margin:0;padding:10px 0;flex-wrap:wrap}
+ .akinds{margin:0 -150px 0 0;padding:10px 0}
  .asheet{top:calc(126px + env(safe-area-inset-top));bottom:16px;right:auto;width:400px;max-height:none}
  .agrip{display:none}
  .asheet .amatches,.asheet[data-state=list] .amatches{display:block;height:auto}

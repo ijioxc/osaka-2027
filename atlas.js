@@ -1,22 +1,19 @@
+// 地圖分類：與 places.md 的 10 個類型相同，依筆數排序；[顏色, 圖示路徑, 完整名稱]
 const atlasKinds={
- '全部':['#202928','M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z'],
- '美食':['#d34a22','M4 3v6q0 3 3 3t3-3V3M7 3v18M19 21V3q-5 3-5 11h5'],
- '咖啡廳':['#91552e','M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2'],
- '古著':['#7847b2','M8 3q4 6 8 0l6 4-3 5-3-2v11H8V10l-3 2-3-5z'],
- '購物':['#176ac0','M5 8h14l2 13H3zM9 10V6a3 3 0 0 1 6 0v4'],
- '景點':['#08795c','M2 5q10 2 20 0M4 10h16M8 6 6 21M16 6l2 15M12 6v4'],
- '酒吧':['#b32864','M3 4h18l-9 10zM12 14v7M7 21h10M7 8h10']
+ '全部':['#202928','M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z','全部收藏'],
+ '居酒屋':['#b32864','M3 4h18l-9 10zM12 14v7M7 21h10M7 8h10','居酒屋・燒鳥・串炸・酒吧'],
+ '洋食':['#d35400','M4 11q0-6 8-6t8 6zM3 15h18M5 18h14v1q0 2-2 2H7q-2 0-2-2z','洋食・漢堡・咖哩・蛋包飯'],
+ '購物':['#7847b2','M5 8h14l2 13H3zM9 10V6a3 3 0 0 1 6 0v4','購物・古著・市場'],
+ '燒肉':['#9b1c1c','M4 11h16a8 8 0 0 1-16 0zM8 4q1 1.5 0 3.5M12 3q1 1.5 0 3.5M16 4q1 1.5 0 3.5M8 18l-2 3M16 18l2 3','燒肉・鍋物・肉料理'],
+ '定食小吃':['#5f7a1a','M4 3v6q0 3 3 3t3-3V3M7 3v18M19 21V3q-5 3-5 11h5','定食・小吃・輕食・其他料理'],
+ '拉麵':['#a87600','M3 12h18c0 5-4 8-9 8s-9-3-9-8zM9 9l6-6M13 9l6-5','拉麵・麵食'],
+ '咖啡甜點':['#91552e','M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2','咖啡・甜點・麵包'],
+ '壽司':['#176ac0','M2 12q5-7 13-3l5-4v14l-5-4q-8 4-13-3zM8 11v.01','壽司・海鮮・鰻魚'],
+ '景點':['#08795c','M2 5q10 2 20 0M4 10h16M8 6 6 21M16 6l2 15M12 6v4','景點・特色體驗'],
+ '便利商店':['#64748b','M3 9l2-5h14l2 5zM5 9v11h14V9M10 20v-5h4v5','便利商店・圖釘']
 }
 function atlasIcon(k){
  return `<i style="--tone:${atlasKinds[k][0]}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${atlasKinds[k][1]}"/></svg></i>`
-}
-function placeKind(t){
- if(/咖啡|甜點|甜甜圈|麵包/.test(t))return '咖啡廳'
- if(t==='古著')return t
- if(/神社|商店街|逛街|市場|花街/.test(t))return '景點'
- if(/酒吧|居酒屋|日本酒|娛樂/.test(t))return '酒吧'
- if(/商店|商家|服飾|鞋店|帽子|飾品|電器|香氛|二手書|雜貨|肉舖|圖釘/.test(t))return '購物'
- return '美食'
 }
 const placeUrl=p=>'https://www.google.com/maps?'+(p.cid?'cid='+p.cid:'q='+p.lat+','+p.lng)
 let atlasTrip=false, disposeAtlas=()=>{}
@@ -35,7 +32,7 @@ function mapPage(){
    <input type="search" placeholder="搜尋店名、商圈、料理" aria-label="搜尋收藏" enterkeyhint="search">
    <select aria-label="收藏來源"><option value="">全部清單</option><option>喜愛</option><option>想去</option><option>旅遊</option></select>
   </div>
-  <div class="akinds" role="group" aria-label="地點分類">${Object.keys(atlasKinds).map(k=>`<button style="--tone:${atlasKinds[k][0]}" aria-pressed="${k==='全部'}" data-kind="${k}">${atlasIcon(k)}${k}<em></em></button>`).join('')}</div>
+  <div class="akinds" role="group" aria-label="地點分類">${Object.keys(atlasKinds).map(k=>`<button style="--tone:${atlasKinds[k][0]}" aria-pressed="${k==='全部'}" data-kind="${k}" title="${atlasKinds[k][2]}">${atlasIcon(k)}${k}<em></em></button>`).join('')}</div>
   </div>
   <div id="osakaMap" aria-label="大阪收藏互動地圖"></div>
   <section class="asheet" data-state="peek" aria-label="收藏清單">
@@ -52,7 +49,7 @@ function mountAtlas(){
  const root=$('#atlas'),box=root.querySelector('.amatches'),input=root.querySelector('input'),source=root.querySelector('select')
  const sheet=root.querySelector('.asheet'),toggle=root.querySelector('.alist'),card=root.querySelector('.acard'),reset=root.querySelector('.areset')
  const head=root.querySelector('.ahead'),wide=matchMedia('(min-width:740px)')
- const points=osakaPlaces.map(([name,lat,lng,cid,area,type,list],i)=>({name,lat,lng,cid,area,type,list,i,kind:placeKind(type)}))
+ const points=osakaPlaces.map(([name,lat,lng,cid,area,type,list,kind],i)=>({name,lat,lng,cid,area,type,list,kind,i}))
  let kind='全部',active=null,filtered=points,map,group,failed=false,me=null
  const hotel={name:HOTEL.name,lat:HOTEL.lat,lng:HOTEL.lng,hotel:true}
  const url=placeUrl
@@ -84,7 +81,7 @@ function mountAtlas(){
  function focus(p){
   if(p.hotel)return focusHotel()
   card.innerHTML=`<div class="ctitle">${atlasIcon(p.kind)}<div><strong>${safe(p.name)}</strong><small>${safe(p.area)} · ${safe(p.type)}</small></div><button class="cclose" aria-label="關閉地點">${atlasGlyph.close}</button></div>
-   <div class="ctags"><span style="--tone:${atlasKinds[p.kind][0]}">${p.kind}</span><span>${safe(p.list)}清單</span>${window.L?'<span>距住宿 '+dist(hotel,p)+'</span>':''}${me?'<span>距離你 '+dist(me,p)+'</span>':''}</div>
+   <div class="ctags"><span style="--tone:${atlasKinds[p.kind][0]}">${atlasKinds[p.kind][2]}</span><span>${safe(p.list)}清單</span>${window.L?'<span>距住宿 '+dist(hotel,p)+'</span>':''}${me?'<span>距離你 '+dist(me,p)+'</span>':''}</div>
    <div class="cact"><a class="primary" target="_blank" rel="noopener" href="${route(p)}">從住宿搭車前往 ↗</a><a target="_blank" rel="noopener" href="${url(p)}">Google Maps ↗</a></div>`
   open(p,16)
  }
@@ -127,7 +124,7 @@ function mountAtlas(){
  function filter(initial=false){
   if(active)state(wide.matches?'list':'peek')
   const word=input.value.trim().toLowerCase()
-  const base=points.filter(p=>(!source.value||source.value===p.list)&&[p.name,p.area,p.type,p.kind].join(' ').toLowerCase().includes(word))
+  const base=points.filter(p=>(!source.value||source.value===p.list)&&[p.name,p.area,p.type,atlasKinds[p.kind][2]].join(' ').toLowerCase().includes(word))
   filtered=base.filter(p=>kind==='全部'||p.kind===kind)
   root.querySelectorAll('[data-kind]').forEach(b=>{const n=b.dataset.kind==='全部'?base.length:base.filter(p=>p.kind===b.dataset.kind).length;b.querySelector('em').textContent=n;b.disabled=!n&&b.dataset.kind!==kind})
   reset.hidden=kind==='全部'&&!word&&!source.value
