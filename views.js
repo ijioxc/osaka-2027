@@ -157,7 +157,6 @@ function paintBar(){
  document.querySelectorAll('#bar [data-go]').forEach((b,i)=>{b.classList.toggle('on',i===pg);if(i===pg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
  edges()
 }
-$('pin').onclick=()=>go('stay')
 $('bar').addEventListener('wheel',e=>$('app').scrollBy(e.deltaX||e.deltaY,0),{passive:true})
 document.addEventListener('keydown',e=>{
  if(tab!=='home'||$('modal').open||mode!=='closed'||e.target===S)return
