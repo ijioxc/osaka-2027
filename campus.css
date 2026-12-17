@@ -831,3 +831,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #pg0 #wdays .wb span,#pg0 #wdays .midpoint span{max-width:100%;overflow-wrap:anywhere;line-height:1.15}
 @media(max-width:360px){#pg0 #wdays .wd>b button,#pg0 #wdays .wg{font-size:10px}#bar .idx{gap:0}}
 #pg0 #wdays{grid-template-columns:repeat(7,minmax(0,1fr));margin-right:0}
+/* Reserve the overview button's track above the weekly schedule. */
+#bar .idx,#pg0 #wdays{grid-template-columns:clamp(32px,8vw,44px) repeat(7,minmax(0,1fr));column-gap:0}
+#pg0 #wdays>.wd:first-child{grid-column:2}
+#bar .idx button{width:100%;padding-inline:0;text-align:center}
