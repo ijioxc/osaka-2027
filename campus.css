@@ -783,3 +783,8 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 .toast{bottom:calc(152px + env(safe-area-inset-bottom))}
 .singlegrid .mealNote:before{height:1px;border:0;background:var(--hot)}
 #app .singlegrid .midpoint{height:44px;align-self:center}
+
+#pg0 #wbot{margin-top:auto;padding-bottom:6px}
+#bar #pin{display:grid;place-items:center;color:var(--fg);position:relative}
+#bar #pin:before{content:"";position:absolute;inset:0 -7px}
+#dbody #landing{box-sizing:border-box;margin-top:8px}

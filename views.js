@@ -120,8 +120,8 @@ function paintWeek(){
  grid.insertAdjacentHTML('beforeend',`<div class="wd airportColumn"><b><button data-return aria-label="週五 15 日，暫定">週五<small>15 暫定</small></button></b><div class="wcol"><div class="blockhalf"><button class="wb" data-return><span>早餐</span></button><button class="wb" data-return><span>可選購物</span></button></div><button class="midpoint" data-return aria-label="前往機場"><span>→</span></button><div class="blockhalf"><button class="wb ex" data-return><span>起飛</span></button><i class="emptydot"></i></div><div class="afterFlight"></div><div class="afterFlight"></div></div></div>`)
  const columns=grid.querySelectorAll('.wcol')
  parts.forEach((part,i)=>paintDay(i+1,part,columns[i],size,nightSize))
- for(const [id,label,k] of [['whw','美食','hw'],['wtask','景點與住宿','ex']]){
- const xs=events.filter(e=>e.i>0&&(k==='hw'?e.t==='美食':e.t!=='美食'))
+ for(const [id,label,k] of [['whw','美食','hw'],['wtask','景點','ex']]){
+ const xs=events.filter(e=>e.i>0&&e.t===label)
  $(id).innerHTML=`<div class="blk"><div class="mono bh">${icon(k)} ${label} · ${xs.length}</div>${xs.map(e=>item(e,true)).join('')}</div>`
  }
 }
@@ -156,10 +156,9 @@ $('app').append($('departure'))
 $('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}" aria-label="${i===0?'一，行程總覽':i<days.length?'第'+p+'天 '+days[i]:p+'，機場行程'}">${p}</button>`).join('')
 function paintBar(){
  document.querySelectorAll('#bar [data-go]').forEach((b,i)=>{b.classList.toggle('on',i===pg);if(i===pg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
- const b=$('pin'),on=home===pg;b.textContent=on?'★':'☆';b.setAttribute('aria-label',on?'已設為主頁':'設為主頁');b.setAttribute('aria-pressed',on)
  edges()
 }
-$('pin').onclick=()=>{home=pg;store.set('swipe-home',home);paintBar();toast('已將'+(pg&&pg<days.length?'第'+PAGES[pg]+'天':PAGES[pg])+'設為主頁')}
+$('pin').onclick=()=>go('stay')
 $('bar').addEventListener('wheel',e=>$('app').scrollBy(e.deltaX||e.deltaY,0),{passive:true})
 document.addEventListener('keydown',e=>{
  if(tab!=='home'||$('modal').open||mode!=='closed'||e.target===S)return
@@ -289,7 +288,8 @@ function drawLens(){const g=$('glass'),w=g.offsetWidth;if(!w)return;const S=Math
   g.classList.remove('lens');requestAnimationFrame(()=>g.classList.add('lens'))}
 if(/Chrome|Chromium|Edg\//.test(navigator.userAgent)&&!/iPhone|iPad|iPod|CriOS|EdgiOS/.test(navigator.userAgent)){drawLens();addEventListener('resize',()=>requestAnimationFrame(drawLens))}
 function settings(){
- return '<div class="me-sec set-sec"><div class="lbl">文字量</div>'+textSet()+'</div><div class="me-sec set-sec"><div class="lbl">外觀</div><div class="seg3">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([v,n])=>'<button data-color="'+v+'" class="'+(document.documentElement.dataset.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'
+ const landing=`<div class="me-sec set-sec"><label class="lbl" for="landing">開啟網站時顯示</label><select id="landing">${PAGES.map((p,i)=>`<option value="${i}" ${i===home?'selected':''}>${p} · ${i===0?'行程總覽':i<days.length?days[i]:'機場行程'}</option>`).join('')}</select></div>`
+ return landing+'<div class="me-sec set-sec"><div class="lbl">文字量</div>'+textSet()+'</div><div class="me-sec set-sec"><div class="lbl">外觀</div><div class="seg3">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([v,n])=>'<button data-color="'+v+'" class="'+(document.documentElement.dataset.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'
 }
 function drawer(t){
  const on=t!=='home',panel=$('drawer'),body=$('dbody')
@@ -315,6 +315,9 @@ function drawer(t){
 }
 $('tab').onclick=()=>go('saved');$('sq').onclick=()=>go('vote');$('hex').onclick=()=>go('settings')
 $('home').innerHTML=ICO.back;$('home').onclick=$('dclose').onclick=$('veil').onclick=goHome
+$('drawer').addEventListener('change',e=>{
+ if(e.target.id==='landing'){home=Number(e.target.value);store.set('swipe-home',home);toast('已更新首頁')}
+})
 $('drawer').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.t){TL=b.dataset.t;document.documentElement.dataset.text=TL;store.set('text',TL);drawer('settings')}
