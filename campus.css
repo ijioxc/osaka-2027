@@ -835,3 +835,6 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #bar .idx,#pg0 #wdays{grid-template-columns:clamp(32px,8vw,44px) repeat(7,minmax(0,1fr));column-gap:0}
 #pg0 #wdays>.wd:first-child{grid-column:2}
 #bar .idx button{width:100%;padding-inline:0;text-align:center}
+#bar .idx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+#bar .idx small{font:12px/1.15 var(--mono);color:inherit;font-variant-numeric:tabular-nums}
+#bar .idx button.on small{font-weight:700}
