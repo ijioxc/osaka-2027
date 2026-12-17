@@ -26,8 +26,7 @@ theme()
 const dates=days.map(d=>d.split(' ')[1]),eng=dates.map(d=>['SUN','MON','TUE','WED','THU','FRI','SAT']['日一二三四五六'.indexOf(d)])
 const labels=days.map(d=>d.split(' ')[0].split('/').map(pad).join('/'))
 const range=labels[1]+' – '+labels.at(-1)
-const numbers=['一','二','三','四','五','六','七','八','九','十']
-const PAGES=Array.from({length:days.length+1},(_,i)=>numbers[i]||String(i+1))
+const PAGES=['週',...dates.slice(1),'六']
 const today=labels.indexOf(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'}).slice(5).replace('-','/'))
 let di=Math.max(1,today),si=0,events=[]
 const SEM=['全程',...labels].map(id=>({id}))
@@ -99,7 +98,7 @@ function paintDay(di,part,column,size,nightSize){
  const {am,pm,night,selected,dinner}=part
  body.style.setProperty('--dayRows',size+'fr')
  body.style.setProperty('--nightRows',nightSize+'fr')
- body.innerHTML=`<div class="daycolumn" style="min-height:${(size*2+nightSize)*62+88}px">${$('wdays').querySelector('.wg').outerHTML}${column.outerHTML}<div class="columnNotes">${notes(am,size)}${meal('lunch',selected)}${notes(pm,size)}${meal('dinner',dinner)}${night.length?notes(night,nightSize):'<button class="nightNote" data-night="'+di+'">新增晚上行程</button>'}</div></div>`
+ body.innerHTML=`<div class="daycolumn" style="min-height:${(size*2+nightSize)*62+88}px"><div class="wg"><b>上午</b><b>午餐</b><b>下午</b><b>晚餐</b><b>晚上</b></div>${column.outerHTML}<div class="columnNotes">${notes(am,size)}${meal('lunch',selected)}${notes(pm,size)}${meal('dinner',dinner)}${night.length?notes(night,nightSize):'<button class="nightNote" data-night="'+di+'">新增晚上行程</button>'}</div></div>`
  page.querySelector('.daytools').innerHTML='<div class="toolbar"><button data-add="'+di+'">＋ 新增</button><button data-go="plan">編輯行程</button><button data-go="map">地圖</button><button data-share>分享行程</button></div>'
 }
 function jump(i){$('app').scrollTo({left:i*$('app').clientWidth,behavior:RM.matches?'instant':'smooth'})}
@@ -116,8 +115,8 @@ function paintWeek(){
   if(!e)return '<i class="emptydot"></i>'
   return `<button class="wb ${e.k==='ex'?'ex':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}"><span>${safe([...e.short].slice(0,4).join(''))}</span></button>`
  }).join('')}</div>`
- grid.innerHTML='<div class="wg"><b>上午</b><b>午餐</b><b>下午</b><b>晚餐</b><b>晚上</b></div>'+parts.map(({am,pm,selected,night,dinner},idx)=>{const i=idx+1;return `<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${half(am)}<button class="midpoint ${selected?'assigned':''}" aria-label="${days[i]} 午餐 ${safe(selected?.name||'調整分隔')}" data-lunch="${i}"><span>${selected?safe(selected.short):'＋'}</span></button>${half(pm)}<button class="midpoint ${dinner?'assigned':''}" aria-label="${days[i]} 晚餐 ${safe(dinner?.name||'調整分隔')}" data-dinner="${i}"><span>${dinner?safe(dinner.short):'＋'}</span></button>${night.length?half(night,nightSize):`<button class="nightSlot" aria-label="${days[i]} 新增晚上行程" data-night="${i}">＋</button>`}</div></div>`}).join('')
- grid.insertAdjacentHTML('beforeend',`<div class="wd airportColumn"><b><button data-return aria-label="週五 15 日，暫定">週五<small>15 暫定</small></button></b><div class="wcol"><div class="blockhalf"><button class="wb" data-return><span>早餐</span></button><button class="wb" data-return><span>可選購物</span></button></div><button class="midpoint" data-return aria-label="前往機場"><span>→</span></button><div class="blockhalf"><button class="wb ex" data-return><span>起飛</span></button><i class="emptydot"></i></div><div class="afterFlight"></div><div class="afterFlight"></div></div></div>`)
+ grid.innerHTML=parts.map(({am,pm,selected,night,dinner},idx)=>{const i=idx+1;return `<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${half(am)}<button class="midpoint ${selected?'assigned':''}" aria-label="${days[i]} 午餐 ${safe(selected?.name||'調整分隔')}" data-lunch="${i}"><span>${selected?safe(selected.short):'＋'}</span></button>${half(pm)}<button class="midpoint ${dinner?'assigned':''}" aria-label="${days[i]} 晚餐 ${safe(dinner?.name||'調整分隔')}" data-dinner="${i}"><span>${dinner?safe(dinner.short):'＋'}</span></button>${night.length?half(night,nightSize):`<button class="nightSlot" aria-label="${days[i]} 新增晚上行程" data-night="${i}">＋</button>`}</div></div>`}).join('')
+ grid.insertAdjacentHTML('beforeend',`<div class="wd airportColumn"><b><button data-return aria-label="週六 16 日回程">週六<small>16</small></button></b><div class="wcol"><div class="blockhalf"><button class="wb" data-return><span>早餐</span></button><button class="wb" data-return><span>可選購物</span></button></div><button class="midpoint" data-return aria-label="前往機場"><span>→</span></button><div class="blockhalf"><button class="wb ex" data-return><span>起飛</span></button><i class="emptydot"></i></div><div class="afterFlight"></div><div class="afterFlight"></div></div></div>`)
  const columns=grid.querySelectorAll('.wcol')
  parts.forEach((part,i)=>paintDay(i+1,part,columns[i],size,nightSize))
  for(const [id,label,k] of [['whw','美食','hw'],['wtask','景點','ex']]){
@@ -145,15 +144,15 @@ function edges(){
 function paint(){
  collect();paintWeek();applyHints()
 }
-let home=+(store.get('swipe-home')||0)
+let home=+(store.get('week-home')??(store.get('swipe-home')==='5'?days.length:store.get('swipe-home')||0))
 if(!PAGES[home])home=0
 let pg=home
 document.documentElement.style.setProperty('--trip-columns',PAGES.length)
-$('app').insertAdjacentHTML('beforeend',days.slice(1).map((d,idx)=>{const i=idx+1;return `<section class="page" id="pg${i+1}" aria-label="第${PAGES[i]}天">
- <div class="top triptitle"><span class="mono">週${dates[i]}　${Number(labels[i].split("/")[1])} 日</span></div>
+$('app').insertAdjacentHTML('beforeend',days.slice(1).map((d,idx)=>{const i=idx+1;return `<section class="page" id="pg${i+1}" aria-label="D${i} 週${PAGES[i]}">
+ <div class="top triptitle"><span class="mono">D${i} · 週${dates[i]}　${Number(labels[i].split("/")[1])} 日</span></div>
  <div class="singlegrid" data-s="a"></div><div class="daytools"></div></section>`}).join(''))
 $('app').append($('departure'))
-$('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}" aria-label="${i===0?'一，行程總覽':i<days.length?'第'+p+'天 '+days[i]:p+'，機場行程'}">${p}</button>`).join('')
+$('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}" aria-label="${i===0?'行程週總覽':i<days.length?'D'+i+' 週'+p+' '+days[i]:'D7 週六，機場行程'}">${p}</button>`).join('')
 function paintBar(){
  document.querySelectorAll('#bar [data-go]').forEach((b,i)=>{b.classList.toggle('on',i===pg);if(i===pg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
  edges()
@@ -288,7 +287,7 @@ function drawLens(){const g=$('glass'),w=g.offsetWidth;if(!w)return;const S=Math
   g.classList.remove('lens');requestAnimationFrame(()=>g.classList.add('lens'))}
 if(/Chrome|Chromium|Edg\//.test(navigator.userAgent)&&!/iPhone|iPad|iPod|CriOS|EdgiOS/.test(navigator.userAgent)){drawLens();addEventListener('resize',()=>requestAnimationFrame(drawLens))}
 function settings(){
- const landing=`<div class="me-sec set-sec"><label class="lbl" for="landing">開啟網站時顯示</label><select id="landing">${PAGES.map((p,i)=>`<option value="${i}" ${i===home?'selected':''}>${p} · ${i===0?'行程總覽':i<days.length?days[i]:'機場行程'}</option>`).join('')}</select></div>`
+ const landing=`<div class="me-sec set-sec"><label class="lbl" for="landing">開啟網站時顯示</label><select id="landing">${PAGES.map((p,i)=>`<option value="${i}" ${i===home?'selected':''}>${i===0?'行程週總覽':'D'+i+' · 週'+p+' · '+(i<days.length?labels[i]:'01/16 回程')}</option>`).join('')}</select></div>`
  return landing+'<div class="me-sec set-sec"><div class="lbl">文字量</div>'+textSet()+'</div><div class="me-sec set-sec"><div class="lbl">外觀</div><div class="seg3">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([v,n])=>'<button data-color="'+v+'" class="'+(document.documentElement.dataset.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'
 }
 function drawer(t){
@@ -316,7 +315,7 @@ function drawer(t){
 $('tab').onclick=()=>go('saved');$('sq').onclick=()=>go('vote');$('hex').onclick=()=>go('settings')
 $('home').innerHTML=ICO.back;$('home').onclick=$('dclose').onclick=$('veil').onclick=goHome
 $('drawer').addEventListener('change',e=>{
- if(e.target.id==='landing'){home=Number(e.target.value);store.set('swipe-home',home);toast('已更新首頁')}
+ if(e.target.id==='landing'){home=Number(e.target.value);store.set('week-home',home);toast('已更新首頁')}
 })
 $('drawer').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return

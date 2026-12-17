@@ -826,3 +826,8 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 .dish .taste{background:var(--hub);padding:2px;border-radius:14px}
 #dbody .dish .taste button{border-radius:12px;min-height:40px}
 @media(max-width:360px){.dishline{gap:4px}#dbody .dish .taste button{padding-inline:7px}.readmeal{font-size:12px}}
+#pg0 #wdays .wd{min-width:0}
+#pg0 #wdays .wd>b button{padding-inline:0;white-space:nowrap;font-size:12px}
+#pg0 #wdays .wb span,#pg0 #wdays .midpoint span{max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+@media(max-width:360px){#pg0 #wdays .wd>b button,#pg0 #wdays .wg{font-size:10px}#bar .idx{gap:0}}
+#pg0 #wdays{grid-template-columns:repeat(7,minmax(0,1fr));margin-right:0}
