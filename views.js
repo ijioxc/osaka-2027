@@ -48,7 +48,7 @@ function item(e,w=false){
  return `<button class="it nd ${e.i===di?'td':''} ${e.done?'checked':''}" ${eventKey(e)}>${w?'':icon(e.k)}<div><b>${w?'<span class="wk">'+eng[e.i]+'</span>':''}${safe(e.name)}</b><div class="s" data-lv="3">${safe(e.info)}</div></div></button>`
 }
 // Lunch is a display preference. The saved trip order stays intact.
-function periods(i){
+function lunchParts(i){
  const list=byDay(i),choice=store.get('midday-'+days[i])
  const selected=list.find(e=>e.x.id===choice&&e.t==='美食'&&!list.slice(0,e.j).some(x=>x.x===HOTEL&&x.info))
  const boundary=choice?.startsWith('after:')?list.findIndex(e=>e.x.id===choice.slice(6)):-1
@@ -57,40 +57,61 @@ function periods(i){
  if(fixed>=0&&!selected)cut=Math.min(cut,fixed)
  return {list,selected,am:list.slice(0,cut),pm:list.slice(cut+(selected?1:0))}
 }
-function editLunch(i){
- const {list,selected,am}=periods(i)
- const restaurants=list.filter(e=>e.t==='美食'&&(!list.slice(0,e.j).some(x=>x.x===HOTEL&&x.info)))
- const option=(value,label,on)=>`<option value="${safe(value)}" ${on?'selected':''}>${safe(label)}</option>`
- const fixed=list.findIndex(e=>e.x===HOTEL&&e.info)
- modal(`<h2>${labels[i]} 午餐</h2><div class="form"><label>午餐安排<select id="midday">
- ${restaurants.map(e=>option(e.x.id,e.name,e===selected)).join('')}
- ${option('first','第一站之前',!selected&&!am.length)}
- ${list.slice(0,fixed<0?list.length:fixed).map((e,k)=>option('after:'+e.x.id,e.name+' 之後',!selected&&am.length===k+1)).join('')}
- </select></label><p class="s">可把已排的餐廳標為午餐，或只調整分隔線。分時設定會存在這台裝置。</p><button id="saveLunch" class="smallbtn">儲存</button></div>`)
- $('saveLunch').onclick=()=>{store.set('midday-'+days[i],$('midday').value);$('modal').close();paint()}
+function periods(i){
+ const base=lunchParts(i),rest=base.pm,choice=store.get('dinner-'+days[i])
+ const dinner=rest.find(e=>e.t==='美食'&&e.x.id===choice)
+ const after=rest.findIndex(e=>'after:'+e.x.id===choice)
+ const split=dinner?rest.indexOf(dinner):choice==='first'?0:after>=0?after+1:rest.length
+ return {...base,dinner,pm:rest.slice(0,split),night:rest.slice(split+(dinner?1:0))}
+}
+function editMeal(i,late=false){
+ const state=periods(i),key=(late?'dinner-':'midday-')+days[i],label=late?'晚餐':'午餐'
+ const list=late?lunchParts(i).pm:state.list,selected=late?state.dinner:state.selected
+ const before=late?state.pm:state.am
+ const option=(value,title,on)=>`<option value="${safe(value)}" ${on?'selected':''}>${safe(title)}</option>`
+ const limit=late?list.length:state.list.length-state.night.length-(state.dinner?1:0)
+ const available=list.slice(0,limit)
+ const choices=available.filter(e=>e.t==='美食').map(e=>option(e.x.id,e.name,e===selected)).join('')
+ modal(`<h2>${labels[i]} ${label}</h2><div class="form"><label>${label}安排<select id="mealChoice">
+ ${choices?'<optgroup label="已排餐廳">'+choices+'</optgroup>':''}
+ <optgroup label="只移動分隔線">${option('first',late?'午餐之後':'第一站之前',!selected&&!before.length)}
+ ${available.map((e,k)=>option('after:'+e.x.id,e.name+' 之後',!selected&&before.length===k+1)).join('')}</optgroup>
+ </select></label><p class="s">${late?'分隔線後的地點會排到晚上。':'分隔線前的地點會排到上午。'}分時設定會存在這台裝置。</p><button id="saveLunch" class="smallbtn">儲存</button></div>`)
+ $('saveLunch').onclick=()=>{store.set(key,$('mealChoice').value);$('modal').close();paint()}
+}
+function addNight(i){
+ const d=days[i],p=periods(i),choices=all().filter(x=>!p.list.some(e=>e.x.id===x.id))
+ modal(`<h2>${labels[i]} 晚上</h2><div class="form"><label>選擇地點<select id="nightPlace">${choices.map(x=>`<option value="${safe(x.id)}">${safe(x.area)}｜${safe(x.name)}</option>`).join('')}</select></label><button id="saveNight" class="smallbtn" ${choices.length?'':'disabled'}>加入晚上行程</button></div>`)
+ $('saveNight').onclick=()=>{
+  if(!store.get('midday-'+d))store.set('midday-'+d,p.am.length?'after:'+p.am.at(-1).x.id:'first')
+  if(!p.dinner&&!p.night.length)store.set('dinner-'+d,p.pm.length?'after:'+p.pm.at(-1).x.id:'first')
+  addPlan(d,$('nightPlace').value)
+ }
 }
 function paintDay(di){
  const page=$('pg'+(di+1)),dots=page.querySelector('.dots'),todo=page.querySelector('.todo')
- const {list:a,am,pm,selected}=periods(di)
- const half=(name,items)=>`<div class="half"><span class="periodname">${name}</span>${items.map(e=>`<button class="stop ${e.done?'checked':''}" ${eventKey(e)}><span class="tick">${e.x===HOTEL?e.info:pad(e.j+1)}</span><i class="db ${e.k==='ex'?'ex':''}"></i><b>${safe(e.x===HOTEL?e.name+' · Namba South':e.name)}</b><small class="s" data-lv="3">${safe(e.x.area)} · ${safe(e.x.type)}</small></button>`).join('')||'<span class="free">未安排</span>'}</div>`
- dots.innerHTML=`<div class="daytrack" style="--count:${Math.max(1,am.length)+Math.max(1,pm.length)};--am:${Math.max(1,am.length)}fr;--pm:${Math.max(1,pm.length)}fr">${half('上午',am)}<button class="lunchline" data-lunch="${di}"><span>午餐</span><b>${selected?safe(selected.name):'調整分隔'}</b> ↗</button>${half('下午',pm)}</div>`
- todo.innerHTML=[['景點與住宿',a.filter(e=>e.t!=='美食')],['美食',a.filter(e=>e.t==='美食')]].map(([label,xs])=>`<div class="blk"><div class="mono">${label} · ${xs.length}</div>${xs.map(e=>item(e)).join('')||'<button class="it s" data-go="plan">＋ 安排行程</button>'}</div>`).join('')+
- '<div class="daytools"><button data-add="'+di+'">＋ 新增</button><button data-go="plan">編輯行程</button><button data-go="map">地圖</button><button data-share>分享行程 ↗</button></div>'
+ const {list:a,am,pm,selected,dinner,night}=periods(di)
+ const half=(name,items)=>`<div class="half"><span class="periodname">${name}</span>${items.map(e=>`<button class="stop ${e.done?'checked':''}" ${eventKey(e)}><span class="tick">${e.x===HOTEL?e.info:pad(e.j+1)}</span><b>${safe(e.x===HOTEL?e.name+' · Namba South':e.name)}</b><small class="s" data-lv="3">${safe(e.x.area)} · ${safe(e.x.type)}</small></button>`).join('')||(name==='晚上'?'<button class="nightAdd" data-night="'+di+'">＋ 新增晚上行程</button>':'<span class="free">未安排</span>')}</div>`
+ dots.innerHTML=`<div class="daytrack" style="--count:${Math.max(1,am.length)+Math.max(1,pm.length)+Math.max(1,night.length)};--am:${Math.max(1,am.length)}fr;--pm:${Math.max(1,pm.length)}fr;--night:${Math.max(1,night.length)}fr">${half('上午',am)}<button class="lunchline" data-lunch="${di}"><span>午餐</span><b>${selected?safe(selected.name):'調整分隔'}</b> ↗</button>${half('下午',pm)}<button class="lunchline" data-dinner="${di}"><span>晚餐</span><b>${dinner?safe(dinner.name):'調整分隔'}</b> ↗</button>${half('晚上',night)}</div>`
+ todo.innerHTML=[['景點與住宿',a.filter(e=>e.t!=='美食')],['美食',a.filter(e=>e.t==='美食')]].map(([label,xs])=>`<div class="blk"><div class="mono">${label} · ${xs.length}</div>${xs.map(e=>item(e)).join('')||'<button class="it s" data-go="plan">＋ 安排行程</button>'}</div>`).join('')
+ page.querySelector('.daytools').innerHTML='<div class="toolbar"><button data-add="'+di+'">＋ 新增</button><button data-go="plan">編輯行程</button><button data-go="map">地圖</button><button data-share>分享行程</button></div>'
 }
 function jump(i){$('app').scrollTo({left:i*$('app').clientWidth,behavior:RM.matches?'instant':'smooth'})}
 function paintWeek(){
  const parts=days.slice(1).map((_,i)=>periods(i+1))
  const size=Math.max(2,...parts.flatMap(p=>[p.am.length,p.pm.length]))
- const grid=$('wdays')
+ const grid=$('wdays'),nightSize=Math.max(1,...parts.map(p=>p.night.length))
+ grid.style.setProperty('--dayRows',size+'fr')
+ grid.style.setProperty('--nightRows',nightSize+'fr')
  grid.dataset.s='a'
- grid.style.setProperty('--slots',size*2*50+40+'px')
- const half=arr=>`<div class="blockhalf">${Array.from({length:size},(_,j)=>{
+ grid.style.setProperty('--slots',(size*2+nightSize)*50+80+'px')
+ const half=(arr,slots=size)=>`<div class="blockhalf">${Array.from({length:slots},(_,j)=>{
   const e=arr[j]
   if(!e)return '<i class="emptydot"></i>'
   return `<button class="wb ${e.k==='ex'?'ex':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}"><span>${safe([...e.short].slice(0,4).join(''))}</span></button>`
  }).join('')}</div>`
- grid.innerHTML='<div class="wg"><b>上午</b><b>午餐</b><b>下午</b></div>'+parts.map(({am,pm,selected},idx)=>{const i=idx+1;return `<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${half(am)}<button class="midpoint ${selected?'assigned':''}" aria-label="${days[i]} 午餐 ${safe(selected?.name||'調整分隔')}" data-lunch="${i}"><span>${selected?safe(selected.short):'＋'}</span></button>${half(pm)}</div></div>`}).join('')
- grid.insertAdjacentHTML('beforeend',`<div class="wd airportColumn"><b><button data-return aria-label="週五 15 日，暫定">週五<small>15 暫定</small></button></b><div class="wcol"><div class="blockhalf"><button class="wb" data-return><span>早餐</span></button><button class="wb" data-return><span>可選購物</span></button></div><button class="midpoint" data-return aria-label="前往機場"><span>→</span></button><div class="blockhalf"><button class="wb ex" data-return><span>起飛</span></button><i class="emptydot"></i></div></div></div>`)
+ grid.innerHTML='<div class="wg"><b>上午</b><b>午餐</b><b>下午</b><b>晚餐</b><b>晚上</b></div>'+parts.map(({am,pm,selected,night,dinner},idx)=>{const i=idx+1;return `<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${half(am)}<button class="midpoint ${selected?'assigned':''}" aria-label="${days[i]} 午餐 ${safe(selected?.name||'調整分隔')}" data-lunch="${i}"><span>${selected?safe(selected.short):'＋'}</span></button>${half(pm)}<button class="midpoint ${dinner?'assigned':''}" aria-label="${days[i]} 晚餐 ${safe(dinner?.name||'調整分隔')}" data-dinner="${i}"><span>${dinner?safe(dinner.short):'＋'}</span></button>${night.length?half(night,nightSize):`<button class="nightSlot" aria-label="${days[i]} 新增晚上行程" data-night="${i}">＋</button>`}</div></div>`}).join('')
+ grid.insertAdjacentHTML('beforeend',`<div class="wd airportColumn"><b><button data-return aria-label="週五 15 日，暫定">週五<small>15 暫定</small></button></b><div class="wcol"><div class="blockhalf"><button class="wb" data-return><span>早餐</span></button><button class="wb" data-return><span>可選購物</span></button></div><button class="midpoint" data-return aria-label="前往機場"><span>→</span></button><div class="blockhalf"><button class="wb ex" data-return><span>起飛</span></button><i class="emptydot"></i></div><div class="afterFlight"></div><div class="afterFlight"></div></div></div>`)
  for(const [id,label,k] of [['whw','美食','hw'],['wtask','景點與住宿','ex']]){
  const xs=events.filter(e=>e.i>0&&(k==='hw'?e.t==='美食':e.t!=='美食'))
  $(id).innerHTML=`<div class="blk"><div class="mono bh">${icon(k)} ${label} · ${xs.length}</div>${xs.map(e=>item(e,true)).join('')}</div>`
@@ -121,8 +142,8 @@ if(!PAGES[home])home=0
 let pg=home
 document.documentElement.style.setProperty('--trip-columns',PAGES.length)
 $('app').insertAdjacentHTML('beforeend',days.slice(1).map((d,idx)=>{const i=idx+1;return `<section class="page" id="pg${i+1}" aria-label="第${PAGES[i]}天">
- <div class="top triptitle"><span class="mono">DAY ${pad(i+1)}　/　${labels[i]} 週${dates[i]}</span><button class="pin" data-date-home>回總覽 ↗</button></div>
- <div class="railbox" data-s="a"><div class="dots"></div><div class="todo"></div></div></section>`}).join(''))
+ <div class="top triptitle"><span class="mono">週${dates[i]}　${Number(labels[i].split("/")[1])} 日</span></div>
+ <div class="railbox" data-s="a"><div class="dots"></div><div class="todo"></div></div><div class="daytools"></div></section>`}).join(''))
 $('app').append($('departure'))
 $('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}" aria-label="${i===0?'一，行程總覽':i<days.length?'第'+p+'天 '+days[i]:p+'，機場行程'}">${p}</button>`).join('')
 function paintBar(){
@@ -303,7 +324,9 @@ function detail(e){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
- if(b.dataset.lunch!=null)editLunch(+b.dataset.lunch)
+ if(b.dataset.lunch!=null)editMeal(+b.dataset.lunch)
+ if(b.dataset.dinner!=null)editMeal(+b.dataset.dinner,true)
+ if(b.dataset.night!=null)addNight(+b.dataset.night)
  if(b.dataset.event){const x=events.find(x=>x.key===b.dataset.event);if(x)detail(x)}
  if(b.hasAttribute('data-return')){goHome();jump(days.length)}
  if(b.dataset.date!=null)jump(+b.dataset.date)

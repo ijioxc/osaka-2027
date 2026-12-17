@@ -728,3 +728,32 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #pg0 .airportColumn .blockhalf{grid-template-rows:repeat(2,minmax(0,1fr))}
 #pg0 .airportColumn .midpoint span{border:none}
 @media(max-width:360px){#bar,#pg0{--pin-width:22px;--pin-gap:5px}}
+#pg0 #wdays{height:clamp(368px,47dvh,460px)}
+#pg0 #wk{gap:20px}
+#wdays .wg,#wdays .wcol{grid-template-rows:var(--dayRows) 40px var(--dayRows) 40px var(--nightRows)}
+#wdays .wg b:nth-child(4){font-weight:700;color:var(--hot)}
+#app .nightSlot,#app .nightAdd{font-size:13px;color:var(--mute)}
+#app .nightSlot{font-size:17px;align-self:stretch}
+#app .nightAdd{text-align:left;padding-left:64px;min-height:44px}
+#app .dots .daytrack{grid-template-rows:var(--am) 40px var(--pm) 40px var(--night);min-height:calc(var(--count)*52px + 80px)}
+#app .dots{height:clamp(295px,46dvh,450px)}
+#app .todo{margin-top:16px}
+@media(max-height:740px){#pg0 #wdays{height:335px}#pg0 #wk{gap:12px}#wdays .wg,#wdays .wcol{min-height:calc(var(--slots) - 36px)}}
+#app .page>.triptitle{margin-top:46px;min-height:30px;justify-content:center}
+#app .triptitle .mono{font:500 13px var(--sans);letter-spacing:.04em}
+#app .half{padding-left:54px}
+#app .half .stop{padding-left:32px;min-height:46px}
+#app .half .tick{right:auto;left:0;top:50%;font:11px var(--mono);color:var(--mute)}
+#app .half .stop b{font-size:15px;font-weight:550;line-height:1.45;letter-spacing:.005em}
+#app .half .stop small{font-size:12px;margin-top:2px}
+#app .half .nightAdd,#app .half .free{padding-left:32px}
+#app .daytools{display:block;flex:none;margin-top:10px;border-top:1px solid var(--line)}
+#app .toolbar{display:flex;justify-content:space-between;align-items:center}
+#app .toolbar button{min-height:46px;font:500 13px var(--sans);color:var(--fg);padding-inline:5px}
+#app .toolbar button:first-child{color:var(--hot)}
+#app .todo{flex:1 1 auto;align-content:start}
+#app .railbox{margin-top:4px}
+#app .dots{height:clamp(240px,43dvh,410px)}
+#app .lunchline b{font-weight:500}
+#app .daytrack .lunchline span{font-size:12px}
+@media(max-height:720px){#app .dots{height:40dvh}#app .todo{margin-top:10px}#app .toolbar button{min-height:40px}}
