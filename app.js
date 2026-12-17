@@ -49,11 +49,20 @@ function go(t){tab=t;q='';category='全部';area='全部';showFav=false;render()
 function toggleFav(id){const i=data.favorites.indexOf(id);if(i>=0)data.favorites.splice(i,1);else data.favorites.push(id);persist();render();toast(i>=0?'已移除收藏':'已收藏')}
 function foodCard(x){return '<article class="food-card"><div class="food-top"><span class="category"><i class="dot"></i>'+safe(x.type)+'</span><button class="fav '+(data.favorites.includes(x.id)?'on':'')+'" aria-label="收藏 '+safe(x.name)+'" data-action="fav" data-id="'+safe(x.id)+'">'+(data.favorites.includes(x.id)?'♥':'♡')+'</button></div><div><h3>'+safe(x.name)+'</h3><div class="subtitle">'+safe(x.desc)+'</div></div><div class="price">'+price(x)+'</div><div class="meta"><span class="rating">'+(x.rating==='待查'?'評價待查':'★ '+safe(x.rating)+'（舊紀錄）')+'</span><br>'+safe(x.area)+' · '+(x.dist!=null?'約 '+x.dist+' km':'距離待查')+' · '+travel(x)+'<br>候位：'+safe(x.wait||'待查')+'</div>'+reviewNote(x)+links(x)+'<div class="cardActions">'+voteButton(x)+'<button data-action="detail" data-id="'+safe(x.id)+'">詳情</button><button data-action="addplan" data-id="'+safe(x.id)+'">＋行程</button></div></article>'}
 function section(title,more=''){return '<div class="sectionTitle"><h2>'+title+'</h2>'+more+'</div>'}
-function hotelHTML(){return '<div class="panel hotel"><div class="hotel-mark">⌂</div><div class="grow"><h3>'+HOTEL.name+'</h3><p>'+HOTEL.desc+'</p><p>'+HOTEL.address+'</p></div><a class="smallbtn" href="'+mapURL(HOTEL)+'" target="_blank" rel="noopener">導航</a></div><details class="panel"><summary>車站、設備與入住資訊</summary><p>今宮戎站、惠美須町站步行約 4 分，大國町站約 10 分。大樓有電梯、網路、空調與浴室乾燥設備。</p><p>原住宿資料為 1/9 至 1/13。請確認深夜入住方式和 1/13 之後的住宿，未假設已續住。</p><a href="https://temco-co.com/list/article/hotel-vievle-namba-south-2/" target="_blank" rel="noopener">查看物業資料 ↗</a></details>'}
 function planCount(){return Object.values(data.plan).reduce((n,a)=>n+a.length,0)}
-function stay(){return title('住宿資訊','四人同行 · 原訂房日期 1/9 – 1/13')+hotelHTML()+section('原始分享連結','<button class="smallbtn" data-action="newlink">＋新增連結</button>')+'<div class="panel mini-list">'+[
-['千代松 Google 地圖','https://maps.app.goo.gl/QH2Hgt7pXsstrjvz9'],['Dekasan 牛排三明治','https://www.instagram.com/share/EWhRSf0VN'],['Grill Lamp-tei ＋ 月盗','https://www.instagram.com/share/EvJ5U6Vm8'],['Melt Chocolate 熱巧克力','https://www.instagram.com/share/Bm2eovXNZR']
-].map(a=>'<div class="mini-row"><div class="symbol">↗</div><div class="textgrow"><strong>'+a[0]+'</strong><small>原始分享</small></div><a class="smallbtn" target="_blank" rel="noopener" href="'+a[1]+'">開啟</a></div>').join('')+'</div><p class="footnote">餐費為參考值，Lamp-tei 和 Dekasan 採原清單預算。價格按 ¥1 ≈ NT$0.204 換算；距離為住宿出發粗估。評價來源不同，不能直接排名。營業與排隊時間須行前再確認。</p>'}
+function stay(){
+ const stays=[
+  {name:HOTEL.name,date:'1/9 – 1/13 · 4 晚',info:'4 人 · 50 m² · 1LDK',address:HOTEL.address,url:mapURL(HOTEL)},
+  {name:'第二間飯店',date:'日期待確認',info:'飯店名稱與地址待補'}
+ ]
+ return '<div class="lodgings">'+stays.map((h,i)=>`
+  <article class="lodging">
+   <div class="staydate"><span>0${i+1}</span>${safe(h.date)}</div>
+   <h2>${safe(h.name)}</h2>
+   <p>${safe(h.info)}</p>
+   ${h.address?`<a href="${safe(h.url)}" target="_blank" rel="noopener">${safe(h.address)} ↗</a>`:''}
+  </article>`).join('')+'</div>'
+}
 function title(t,s){return '<div class="hero"><div class="caps">OSAKA / 2027</div><h1>'+t+'</h1><p>'+s+'</p></div>'}
 function filterList(){let a=foods().filter(x=>(!data.cap||(x.hi!=null&&yen(x.hi)<=data.cap))&&(category==='全部'||x.type===category)&&(area==='全部'||x.area===area)&&(!q||[x.name,x.desc,x.area,x.type].join(' ').toLowerCase().includes(q.toLowerCase()))&&(!showFav||data.favorites.includes(x.id)));if(sort==='價格低至高')a.sort((a,b)=>(a.lo??Infinity)-(b.lo??Infinity));if(sort==='距離近至遠')a.sort((a,b)=>(a.dist??Infinity)-(b.dist??Infinity));if(sort==='推薦')a.sort((a,b)=>(recommended.includes(a.id)?recommended.indexOf(a.id):99)-(recommended.includes(b.id)?recommended.indexOf(b.id):99));return a}
 function food(){return title('美食清單','每人餐費按 ¥1 ≈ NT$0.204 試算。距離由住宿起算，步行按每小時 4 公里估算，搭車請看路線。')+ '<button class="smallbtn primary" data-go="vote">四人投票與自動排餐 ↗</button>'+budget()+'<div class="searchbar"><input id="search" placeholder="搜尋餐廳、料理或商圈" value="'+safe(q)+'"><button class="smallbtn primary" data-action="newplace">＋新增</button></div><div class="filters">'+['全部',...new Set(foods().map(x=>x.type))].map(s=>'<button class="pill '+(category===s?'active':'')+'" data-cat="'+safe(s)+'">'+safe(s)+'</button>').join('')+'</div><div class="tools"><select id="area" aria-label="商圈">'+['全部',...new Set(foods().map(x=>x.area))].map(s=>'<option '+(s===area?'selected':'')+'>'+safe(s)+'</option>').join('')+'</select><select id="sort" aria-label="排序">'+['推薦','價格低至高','距離近至遠'].map(s=>'<option '+(s===sort?'selected':'')+'>'+s+'</option>').join('')+'</select><small id="count"></small></div><div class="grid" id="foodGrid"></div><p class="footnote">價位為選定餐點或預算。未確認資料標記待查；點開詳情可查看來源。</p>'}

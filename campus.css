@@ -796,3 +796,10 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 .proposal{border-top:1px solid var(--line);padding:16px 0;margin-top:10px}
 .proposal b{float:right;font:14px var(--mono)}
 .proposal button{margin-top:6px}
+.lodging{padding:24px 0 28px}
+.lodging+.lodging{border-top:1px solid var(--line)}
+.staydate{display:flex;align-items:center;gap:14px;font:14px/1.5 var(--mono);color:var(--mute)}
+.staydate span{border-right:1px solid var(--line);padding-right:14px}
+.lodging h2{margin:14px 0 8px;font-size:clamp(23px,6vw,30px);line-height:1.17;letter-spacing:-.04em;text-wrap:balance}
+.lodging p,.lodging a{font-size:14px;line-height:1.65;margin:0;color:var(--mute)}
+.lodging a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg)}
