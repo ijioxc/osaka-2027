@@ -122,36 +122,104 @@
 #atlas .ctitle>i.ihotel{background:#1d2624}
 #atlas .ctags .thotel{background:#1d2624;color:#fff;font-weight:650}
 
-/* 行程地圖 */
-#dbody:has(#atlas.trip) .mapSwitch button:first-child{display:flex}
-#dbody:has(#atlas.trip) .mapSwitch button:nth-child(2){display:none}
-#atlas.trip .afilter{padding-right:6px}
-#atlas .ttitle{flex:1;font-size:17px;font-weight:700;padding-left:2px}
-#dbody #atlas .tedit{flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:650}
-#dbody #atlas.trip .akinds button{padding:0 12px}
-#atlas.trip .akinds b{font-weight:800;margin-right:-2px}
-#atlas.trip .akinds [aria-pressed=false] b{color:var(--tone)}
-.tnum{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tone);color:#fff;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;box-sizing:border-box}
-.tnum.done{background:#fff;color:var(--tone);border:2px solid var(--tone)}
+/* 行程地圖：沿用網站的顏色與符號（--bg、--fg、--mute、--line、--hot），跟著網站切換深淺色 */
+#atlas.trip{--thead:116px;--ink:var(--fg);--sub:var(--mute);--rule:var(--line);--soft:var(--hub);--accent:var(--hot);color:var(--fg);color-scheme:normal}
+#dbody:has(#atlas.trip) .mapSwitch{display:none}
+#atlas.trip #osakaMap{background:var(--bg)}
+#atlas.trip #osakaMap .leaflet-control-attribution{background:var(--veil);color:var(--mute)}
+:root[data-theme="dark"] #atlas.trip .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(.82)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #atlas.trip .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(.82)}}
+#atlas.trip .ahead{left:0;right:0;top:0;height:calc(var(--thead) + env(safe-area-inset-top));box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line);pointer-events:auto}
+#atlas.trip .ahead>*{max-width:520px;margin-left:auto;margin-right:auto}
+.ttop{display:flex;justify-content:space-between;align-items:center;height:22px;font-size:13px;color:var(--mute)}
+#dbody #atlas.trip .aback{display:block;width:auto;height:auto;padding:4px 0;border-radius:0;font-size:13px;color:var(--mute)}
+.tweek{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:8px;text-align:center}
+#dbody #atlas .tweek button{border:0;background:none;padding:2px 0;display:grid;justify-items:center;gap:1px;font-size:15px;line-height:1.3;color:var(--fg)}
+.tweek small{font:11px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+#dbody #atlas .tweek [data-day="-1"]{color:var(--mute)}
+#dbody #atlas .tweek .empty{color:var(--dim)}
+#dbody #atlas .tweek [aria-pressed=true]{color:var(--hot);font-weight:700}
+.tsub{margin-top:6px;text-align:center;font:11px/1.3 var(--mono);letter-spacing:.04em;color:var(--mute)}
+/* 符號：○ 美食、■ 景點、虛線 ○ 未定位、黑色膠囊是住宿 */
+.tmk{position:relative;z-index:1;display:block;flex:none;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2.5px solid var(--fg);background:var(--bg)}
+.tmk.sq{width:13px;height:13px;margin:1.5px;border:0;border-radius:0;background:var(--fg)}
+.tmk.off{border:2px dashed var(--dim);background:none}
+.tmk.done{border-color:var(--past)}.tmk.sq.done{background:var(--past)}
+.tmk.home{width:24px;border:0;border-radius:8px;background:var(--fg)}
 #atlas .tpin{pointer-events:none}
-#atlas .tpin .tnum{transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 2px 6px #10293455;pointer-events:auto;cursor:pointer;transition:transform .15s}
-#atlas .tpin .tnum.done{border-color:var(--tone);box-shadow:0 0 0 2px #fff,0 2px 6px #10293455}
-#atlas .tpin em{position:absolute;left:18px;top:-11px;font-style:normal;font-size:12px;font-weight:700;color:var(--ink);background:#ffffffe6;padding:3px 7px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px #10293433;pointer-events:none}
+#atlas .tpin .tmk{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;transition:transform .15s}
+#atlas .tpin em{position:absolute;left:12px;top:-10px;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;color:var(--fg);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 4px var(--bg);pointer-events:none}
+#atlas .tpin em b{font:11px var(--mono);color:var(--mute);margin-right:5px;font-weight:400}
 #atlas .tpin:hover{z-index:900!important}
 #atlas .tpin.on{z-index:1000!important}
-#atlas .tpin.on .tnum{transform:translate(-50%,-50%) scale(1.3);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--tone),0 8px 14px #10293466}
-#atlas .aroute{flex:none;display:flex;align-items:center;height:34px;padding:0 14px;border-radius:17px;background:var(--accent);color:#fff;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}
-#atlas .aroute[hidden]{display:none}
-.trow.isdone span{color:var(--sub);text-decoration:line-through;text-decoration-thickness:1px}
-.tstart small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tday{display:flex;align-items:baseline;gap:8px;margin:14px 0 2px;font-size:13px}
-#dbody #atlas .tday button{border:0;background:none;padding:4px 0;color:var(--tone);font-weight:800;font-size:13px}
-.tday small{color:var(--sub);font-weight:400}
-#atlas .ctitle>.tnum{width:40px;height:40px;font-size:17px}
-.cdesc{margin:-4px 0 14px;font-size:14px;line-height:1.55;color:var(--sub)}
-.ctags .tdone{background:#e6f4ee;color:#08795c;font-weight:650}
-.cnav{display:flex;gap:8px;margin-top:10px}
-#dbody #atlas .cnav button{flex:1;min-width:0;height:36px;border:0;border-radius:18px;background:var(--soft);font-size:13px;font-weight:600;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dbody #atlas .cnav button:disabled{color:#a5adaa}
-#dbody #atlas .cnav [data-step="1"]{text-align:right}
-@media(min-width:740px){#atlas.trip .akinds{margin-right:-150px}}
+#atlas .tpin.on .tmk{border-color:var(--hot);transform:translate(-50%,-50%) scale(1.2);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hot)}
+#atlas .tpin.on .tmk.sq{background:var(--hot)}
+#atlas .tpin.on em,#atlas .tpin.on em b{color:var(--hot)}
+#atlas .tpin.on em{left:16px}
+#atlas.picking .tpin:not(.on) .tmk,#atlas.picking .tpin:not(.on) em{opacity:.4}
+#atlas .thome{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:grid;place-items:center;width:40px;height:30px;border-radius:15px;background:var(--fg);color:var(--bg);pointer-events:auto;cursor:pointer}
+#atlas .thome svg{width:18px;height:18px}
+#atlas .tpin.on .thome{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hot)}
+#atlas .tline{stroke:var(--fg)}#atlas .tline.all{stroke-opacity:.55}
+#atlas .tcase{stroke:var(--bg);stroke-opacity:.85}
+#atlas.trip #osakaMap .atools{margin:calc(var(--thead) + env(safe-area-inset-top) + 12px) var(--edge) 0 0}
+#dbody #atlas.trip .atools button{width:40px;height:40px;background:var(--disc);color:var(--fg);box-shadow:none;border:1px solid var(--line);font-size:20px}
+#atlas.trip .atools svg{width:20px;height:20px}
+/* 下方面板：摘要、站點線、清單與動作列 */
+#atlas.trip .asheet{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;background:var(--disc);border-top:1px solid var(--line);box-shadow:none;padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));max-height:calc(100% - var(--thead) - 24px - env(safe-area-inset-top))}
+#atlas.trip .agrip{background:var(--rail)}
+.tsum{padding-top:10px}
+.tmeta{display:flex;align-items:center;gap:10px;font:12px/1.3 var(--mono);color:var(--mute);min-height:30px}
+#atlas .tmeta i{display:block;width:1px;height:14px;border-radius:0;background:var(--line)}
+.tmeta .hot{color:var(--hot)}
+#atlas.trip .tsum h2,#atlas.trip .tname{font-size:22px;font-weight:700;line-height:1.3;margin:6px 0 0;text-wrap:balance}
+#atlas.trip .tname{font-size:26px;overflow-wrap:anywhere}
+.tdesc{margin-top:4px;font-size:14px;color:var(--mute)}
+.tstrip{display:grid;grid-template-columns:repeat(var(--n),minmax(64px,1fr));margin:18px -16px 0;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}
+.tstrip::-webkit-scrollbar{display:none}
+.tstrip>*{position:relative;display:grid;justify-items:center;align-content:start;gap:8px}
+.tstrip>*+*::before{content:"";position:absolute;top:7px;right:50%;width:100%;height:2px;background:var(--fg)}
+.tstrip>.off::before{height:0;background:none;border-top:2px dashed var(--dim)}
+.tstrip .tmk:not(.sq):not(.home){background:var(--disc)}
+#dbody #atlas .tstrip button{border:0;background:none;padding:0}
+.tstrip small{max-width:100%;padding:0 4px;box-sizing:border-box;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tstrip .off small,.tstrip .tstart small{color:var(--mute);font-weight:400}
+.trows{display:grid;margin-top:12px}
+#dbody #atlas .trows button{display:flex;justify-content:space-between;gap:12px;border:0;border-top:1px solid var(--line);background:none;padding:11px 0;font-size:14px;text-align:left}
+.trows button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trows b{font-family:var(--mono);font-size:12px;margin-right:6px}
+.trows button span:last-child{flex:none;font:12px var(--mono);color:var(--mute)}
+#dbody #atlas .trows button:disabled{color:var(--dim)}
+.tacts{display:flex;justify-content:space-between;align-items:center;margin-top:14px;border-top:1px solid var(--line)}
+#dbody #atlas .tacts button,#atlas .tacts a{border:0;background:none;padding:12px 0;font-size:14px;color:var(--fg);text-decoration:none}
+#atlas .tacts .aroute{color:var(--hot)}
+#dbody #atlas .tacts .alist{flex:none;display:block;width:auto;height:auto;margin:0;border-radius:0;background:none;font-weight:400}
+.tacts{gap:16px}
+#atlas .tacts .aroute[hidden]{display:none}
+#atlas.trip .amatches{padding:0;border-top:1px solid var(--line);margin-top:12px}
+#atlas.trip .arow .tmk{margin-left:2px}
+.arow em{font:12px var(--mono);font-style:normal;color:var(--mute);margin-right:6px}
+.arow.isdone span{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.tday{display:flex;align-items:baseline;gap:8px;margin:14px 0 0}
+#dbody #atlas .tday button{border:0;background:none;padding:4px 0;font-size:13px;font-weight:700}
+.tday small{font:11px var(--mono);color:var(--mute)}
+#atlas.trip .acard{padding:10px 0 4px}
+#dbody #atlas.trip .cclose{display:block;width:auto;height:auto;margin:0 0 0 auto;padding:6px 0;border-radius:0;background:none;font:13px var(--sans);color:var(--mute)}
+#atlas.trip .rows{gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#atlas.trip .rows span:last-child{overflow-wrap:anywhere}
+#atlas.trip .cact{margin-top:16px}
+#atlas.trip .cact a{height:48px;border-radius:14px;font-weight:600;border-color:var(--line);color:var(--fg)}
+#atlas.trip .cact a.primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.cnav{display:flex;justify-content:space-between;gap:12px;margin-top:4px}
+#dbody #atlas .cnav button{border:0;background:none;padding:12px 0;font-size:13px;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dbody #atlas .cnav button:disabled{color:var(--dim)}
+.asheet[data-state=card] .tsum,.asheet[data-state=card] .tacts{display:none}
+@media(max-width:739px){.asheet[data-state=list] .tsum h2,.asheet[data-state=list] .tstrip,.asheet[data-state=list] .trows{display:none}}
+@media(min-width:740px){
+ #atlas.trip .ahead{right:0;width:auto}
+ #atlas.trip .ahead>*{max-width:400px;margin-left:0}
+ #atlas.trip .asheet{top:calc(var(--thead) + 12px + env(safe-area-inset-top));left:var(--edge);right:auto;bottom:16px;width:400px;border-radius:20px;border:1px solid var(--line);padding:0 16px}
+ #atlas.trip .asheet .amatches{display:block;height:auto}
+ .asheet[data-state=card] .tacts{display:flex}
+ #dbody #atlas .tacts .alist{display:none}
+}
