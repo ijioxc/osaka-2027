@@ -13,11 +13,12 @@ function atlasIcon(k){
 function placeKind(t){
  if(/咖啡|甜點|甜甜圈|麵包/.test(t))return '咖啡廳'
  if(t==='古著')return t
- if(/神社|商店街|逛街|市場/.test(t))return '景點'
+ if(/神社|商店街|逛街|市場|花街/.test(t))return '景點'
  if(/酒吧|居酒屋|日本酒|娛樂/.test(t))return '酒吧'
- if(/商店|商家|服飾|鞋店|帽子|飾品|電器|香氛|二手書|雜貨|肉舖/.test(t))return '購物'
+ if(/商店|商家|服飾|鞋店|帽子|飾品|電器|香氛|二手書|雜貨|肉舖|圖釘/.test(t))return '購物'
  return '美食'
 }
+const placeUrl=p=>'https://www.google.com/maps?'+(p.cid?'cid='+p.cid:'q='+p.lat+','+p.lng)
 let atlasTrip=false, disposeAtlas=()=>{}
 const atlasGlyph={
  locate:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
@@ -54,7 +55,7 @@ function mountAtlas(){
  const points=osakaPlaces.map(([name,lat,lng,cid,area,type,list],i)=>({name,lat,lng,cid,area,type,list,i,kind:placeKind(type)}))
  let kind='全部',active=null,filtered=points,map,group,failed=false,me=null
  const hotel={name:HOTEL.name,lat:HOTEL.lat,lng:HOTEL.lng,hotel:true}
- const url=p=>'https://www.google.com/maps?cid='+p.cid
+ const url=placeUrl
  const route=p=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address)+'&destination='+p.lat+','+p.lng+'&travelmode=transit'
  // peek：只露出摘要；list：展開清單；card：顯示選定地點
  function state(s){
