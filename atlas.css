@@ -25,3 +25,51 @@
 #atlas :focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
 @media(max-height:550px){#dbody:has(#atlas){overflow:auto}#atlas{min-height:380px}}
 .afilter select{width:auto;flex:0 0 108px}.afilter input{width:0}#osakaMap .leaflet-popup-content strong{overflow-wrap:anywhere}
+#stage:has(#atlas){max-width:none}
+#stage:has(#atlas) #home,#drawer:has(#atlas)>.top,#dbody:has(#atlas) .mapSwitch button:first-child{display:none}
+#drawer:has(#atlas),#dbody:has(#atlas),#atlas,#osakaMap{position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;border-radius:0;max-width:none}
+#drawer:has(#atlas){clip-path:none;touch-action:auto}
+#atlas{--edge:max(12px,env(safe-area-inset-left));--base:calc(25px + env(safe-area-inset-bottom));--shadow:0 2px 12px #17282f28;--paper:#fff;color:#202928}
+#osakaMap .leaflet-tile-pane{filter:saturate(.42) brightness(1.04)}
+#osakaMap .leaflet-bottom.leaflet-right .leaflet-control-zoom{margin-bottom:calc(74px + env(safe-area-inset-bottom));border:0;border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}
+#osakaMap .leaflet-control-attribution{position:absolute;bottom:0;right:0;white-space:nowrap}
+.ahead,.asheet,#dbody:has(#atlas) .mapSwitch{position:absolute;z-index:2;left:var(--edge,12px);width:min(460px,calc(100% - 24px))}
+.ahead{top:calc(12px + env(safe-area-inset-top));pointer-events:none}
+.ahead>*{pointer-events:auto}
+.afilter,.asheet,#dbody:has(#atlas) .mapSwitch{background:#fff;border-radius:18px;box-shadow:0 2px 14px #16272e25}
+.afilter{gap:0;padding:3px;align-items:center}
+#atlas .afilter>*{border:0;background:transparent;color:#202928}
+#atlas .afilter input{padding:0 6px}
+#atlas .afilter select{border-left:1px solid #ddd;border-radius:0;font-size:14px;height:28px;flex-basis:100px}
+#atlas .aback{font-size:23px;width:40px;padding:0}
+.akinds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 0 10px;margin-top:-3px}
+.akinds button,.astatus button,#dbody:has(#atlas) .mapSwitch button{display:flex;align-items:center;gap:5px;border:none;white-space:nowrap;border-radius:30px;font-size:14px;font-weight:600;color:#202928;padding:7px 11px 7px 7px;background:white;box-shadow:0 2px 5px #15293225}
+.akinds button[aria-pressed=true]{background:var(--tone);color:white}
+#atlas i{display:grid;place-items:center;background:var(--tone);color:#fff;border-radius:50%;width:25px;height:25px;flex:none}
+#atlas i svg{width:17px;height:17px}
+#atlas .apin i,.agroup span{width:32px;height:32px;box-sizing:border-box;border:2px solid white;box-shadow:0 2px 5px #10293454}
+#atlas .apin i svg{width:19px;height:19px}
+#atlas .apin:after{display:none}
+#atlas .agroup{border:0;background:transparent;box-shadow:none}
+.agroup span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.agroup b{background:white;color:#172320;font:700 14px/24px system-ui;width:24px;border-radius:50%}
+.asheet{bottom:var(--base);overflow:hidden;width:min(410px,calc(100% - 24px));z-index:4}
+.astatus{padding:0 6px;gap:0;border:0}
+.astatus button{box-shadow:none;padding:0 10px;height:50px}
+.astatus b{color:#586460;font-weight:400;font-size:12px}
+.astatus .areset,.arow a{color:#a9380a}
+.amatches{display:none;height:min(40dvh,360px);padding:0 14px}
+.expanded .amatches{display:block}
+.arow small{color:#59635e}
+.arow{border-color:#e2e6e4}
+#dbody:has(#atlas) .mapSwitch{top:calc(120px + env(safe-area-inset-top));width:auto;margin:0;z-index:3}
+#dbody:has(#atlas) .mapSwitch button{padding:10px 14px;font-size:13px}
+@media(min-width:740px){.ahead{width:min(710px,calc(100% - 40px))}.afilter{width:425px}#dbody:has(#atlas) .mapSwitch{left:auto;right:18px;top:calc(16px + env(safe-area-inset-top))}}
+@media(max-width:739px){.akinds{flex-wrap:wrap;gap:5px}.akinds button{padding:6px 9px;font-size:13px;gap:3px}#atlas .akinds i{width:21px;height:21px}#atlas .akinds svg{width:15px;height:15px}#dbody:has(#atlas) .mapSwitch{top:auto;bottom:calc(86px + env(safe-area-inset-bottom))}#dbody:has(.expanded) .mapSwitch{display:none}}
+@media(max-height:550px){#atlas{min-height:0}.akinds{flex-wrap:nowrap}.amatches{height:34dvh}}
+#dbody #atlas button{color:#202928;text-decoration:none}
+#dbody #atlas .akinds button[aria-pressed=true]{color:white;text-decoration:none}
+#dbody #atlas .areset{color:#a9380a}
+#atlas .afilter input::placeholder{color:#656e70}
+#atlas .afilter{color-scheme:light}
+#osakaMap .leaflet-tile-pane{filter:saturate(.32) brightness(1.05) contrast(.91)}
