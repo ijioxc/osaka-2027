@@ -1,5 +1,5 @@
 'use strict';
-const HOTEL={id:'hotel',name:'Hotel Vievle Namba South',area:'新世界・天王寺',type:'住宿',address:'大阪市浪速区恵美須西1-4-27',desc:'1/9 約 22:00 抵達大阪 · 4 人，50㎡ 1LDK',link:'https://www.google.com/maps/search/?api=1&query=Hotel+Vievle+Namba+South+Osaka'};
+const HOTEL={id:'hotel',name:'Hotel Vievle Namba South',area:'新世界・天王寺',type:'住宿',address:'大阪市浪速区恵美須西1-4-27',lat:34.655236,lng:135.50365,nights:'1/9 – 1/13 · 4 晚',desc:'1/9 約 22:00 抵達大阪 · 4 人，50㎡ 1LDK',link:'https://www.google.com/maps/search/?api=1&query=Hotel+Vievle+Namba+South+Osaka'};
 const raw=[
 ['chiyo','大阪とんかつ（原千代松）','難波・道頓堀','炸物',1350,2500,1.5,'3.9 地圖','舊紀錄 35–90 分以上','豬排丼 · 並 ¥1,350／5 cm 上 ¥1,850／特上 ¥2,500','大阪市中央区千日前1-1-10','https://maps.app.goo.gl/QH2Hgt7pXsstrjvz9','https://osakatonkatsu.com/shop/dotonbori-honten/'],
 ['dekasan','Dekasan sandwich','難波・道頓堀','三明治',1000,1000,2,'4.1 地圖','時間待查，小店宜早到','橫膈膜牛排三明治 · 食記價，現價待確認','大阪市中央区瓦屋町3-5-17','https://www.instagram.com/share/EWhRSf0VN','https://dekasanosaka.my.canva.site/'],
@@ -62,7 +62,7 @@ function section(title,more=''){return '<div class="sectionTitle"><h2>'+title+'<
 function planCount(){return Object.values(data.plan).reduce((n,a)=>n+a.length,0)}
 function stay(){
  const stays=[
-  {name:HOTEL.name,date:'1/9 – 1/13 · 4 晚',info:'4 人 · 50 m² · 1LDK',address:HOTEL.address,url:mapURL(HOTEL)},
+  {name:HOTEL.name,date:HOTEL.nights,info:'4 人 · 50 m² · 1LDK',address:HOTEL.address,url:mapURL(HOTEL)},
   {name:'第二間飯店',date:'日期待確認',info:'飯店名稱與地址待補'}
  ]
  return '<div class="lodgings">'+stays.map((h,i)=>`
