@@ -112,3 +112,12 @@
 @media(max-height:520px) and (max-width:1000px){
  .asheet[data-state=list] .amatches{height:40dvh}
 }
+
+/* 住宿標記：深色膠囊，永遠顯示 */
+#atlas .ahome{pointer-events:none}
+#atlas .ahome span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 3px;border-radius:17px;background:#1d2624;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 3px 8px #10293466;transform:translate(-17px,-50%);pointer-events:auto;cursor:pointer;transition:transform .15s}
+#atlas .ahome b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#1d2624}
+#atlas .ahome svg{width:18px;height:18px}
+#atlas .ahome.on span{transform:translate(-17px,-50%) scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 5px #1d2624,0 8px 14px #10293466}
+#atlas .ctitle>i.ihotel{background:#1d2624}
+#atlas .ctags .thotel{background:#1d2624;color:#fff;font-weight:650}

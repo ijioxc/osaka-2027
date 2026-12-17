@@ -22,6 +22,7 @@ let atlasTrip=false, disposeAtlas=()=>{}
 const atlasGlyph={
  locate:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
  close:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ bed:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11" r="1.6"/></svg>',
  back:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>'
 }
 function mapPage(){
@@ -52,6 +53,7 @@ function mountAtlas(){
  const head=root.querySelector('.ahead'),wide=matchMedia('(min-width:740px)')
  const points=osakaPlaces.map(([name,lat,lng,cid,area,type,list],i)=>({name,lat,lng,cid,area,type,list,i,kind:placeKind(type)}))
  let kind='全部',active=null,filtered=points,map,group,failed=false,me=null
+ const hotel={name:HOTEL.name,lat:HOTEL.lat,lng:HOTEL.lng,hotel:true}
  const url=p=>'https://www.google.com/maps?cid='+p.cid
  const route=p=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address)+'&destination='+p.lat+','+p.lng+'&travelmode=transit'
  // peek：只露出摘要；list：展開清單；card：顯示選定地點
@@ -79,17 +81,30 @@ function mountAtlas(){
   p?.marker?.getElement()?.classList.add('on')
  }
  function focus(p){
+  if(p.hotel)return focusHotel()
   card.innerHTML=`<div class="ctitle">${atlasIcon(p.kind)}<div><strong>${safe(p.name)}</strong><small>${safe(p.area)} · ${safe(p.type)}</small></div><button class="cclose" aria-label="關閉地點">${atlasGlyph.close}</button></div>
-   <div class="ctags"><span style="--tone:${atlasKinds[p.kind][0]}">${p.kind}</span><span>${safe(p.list)}清單</span>${me?'<span>距離你 '+dist(me,p)+'</span>':''}</div>
+   <div class="ctags"><span style="--tone:${atlasKinds[p.kind][0]}">${p.kind}</span><span>${safe(p.list)}清單</span>${window.L?'<span>距住宿 '+dist(hotel,p)+'</span>':''}${me?'<span>距離你 '+dist(me,p)+'</span>':''}</div>
    <div class="cact"><a class="primary" target="_blank" rel="noopener" href="${route(p)}">從住宿搭車前往 ↗</a><a target="_blank" rel="noopener" href="${url(p)}">Google Maps ↗</a></div>`
+  open(p,16)
+ }
+ function open(p,z){
   card.querySelector('.cclose').onclick=()=>state(wide.matches?'list':'peek')
   state('card');select(p)
-  if(map)center(p,Math.max(map.getZoom(),16))
+  if(map)center(p,Math.max(map.getZoom(),z))
   list()
   card.querySelector('.cclose').focus({preventScroll:true})
  }
+ // 住宿：固定顯示，不受分類與搜尋影響
+ function focusHotel(){
+  const near=points.filter(p=>meters(hotel,p)<=600).length
+  card.innerHTML=`<div class="ctitle"><i class="ihotel">${atlasGlyph.bed}</i><div><strong>${safe(HOTEL.name)}</strong><small>${safe(HOTEL.address)}</small></div><button class="cclose" aria-label="關閉住宿">${atlasGlyph.close}</button></div>
+   <div class="ctags"><span class="thotel">住宿 · ${safe(HOTEL.nights)}</span><span>附近 600 m 內有 ${near} 個收藏</span></div>
+   <div class="cact"><a class="primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${hotel.lat},${hotel.lng}&travelmode=transit">從目前位置回住宿 ↗</a><a target="_blank" rel="noopener" href="${safe(HOTEL.link)}">Google Maps ↗</a></div>`
+  open(hotel,15)
+ }
+ const meters=(a,p)=>L.latLng(a.lat,a.lng).distanceTo([p.lat,p.lng])
  function dist(a,p){
-  const d=map?map.distance([a.lat,a.lng],[p.lat,p.lng]):0
+  const d=meters(a,p)
   return d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'
  }
  function list(){
@@ -100,7 +115,7 @@ function mountAtlas(){
   const label=kind==='全部'?'收藏':kind
   toggle.querySelector('b').textContent=(map?'這一帶有 ':'共 ')+visible.length+' 個'+label
   toggle.querySelector('small').textContent=!filtered.length?'沒有符合的收藏，換個關鍵字試試':!visible.length?'縮小地圖，或點開看全部 '+filtered.length+' 個位置':failed?'底圖載入失敗，仍可使用清單':visible.length<filtered.length?'符合條件共 '+filtered.length+' 個 · 移動地圖更新':'點開查看清單'
-  box.innerHTML=visible.map(p=>`<div class="arow ${active===p?'chosen':''}">${atlasIcon(p.kind)}<button data-point="${p.i}"><span>${safe(p.name)}</span><small>${safe(p.area)} · ${safe(p.type)}${me?' · '+dist(me,p):''}</small></button><a target="_blank" rel="noopener" aria-label="在 Google Maps 開啟 ${safe(p.name)}" href="${url(p)}">↗</a></div>`).join('')||'<p class="aempty">'+(filtered.length?'這一帶沒有符合的收藏。<button data-fit>看全部 '+filtered.length+' 個位置</button>':'沒有符合的收藏，換個關鍵字或<button data-clear>清除篩選</button>')+'</p>'
+  box.innerHTML=visible.map(p=>`<div class="arow ${active===p?'chosen':''}">${atlasIcon(p.kind)}<button data-point="${p.i}"><span>${safe(p.name)}</span><small>${safe(p.area)} · ${safe(p.type)}${!window.L?'':me?' · 距你 '+dist(me,p):' · 距住宿 '+dist(hotel,p)}</small></button><a target="_blank" rel="noopener" aria-label="在 Google Maps 開啟 ${safe(p.name)}" href="${url(p)}">↗</a></div>`).join('')||'<p class="aempty">'+(filtered.length?'這一帶沒有符合的收藏。<button data-fit>看全部 '+filtered.length+' 個位置</button>':'沒有符合的收藏，換個關鍵字或<button data-clear>清除篩選</button>')+'</p>'
   box.scrollTop=0
  }
  function fit(){
@@ -160,9 +175,9 @@ function mountAtlas(){
   map.attributionControl.setPrefix(false)
   const Tools=L.Control.extend({onAdd(){
    const d=L.DomUtil.create('div','atools')
-   d.innerHTML='<button class="alocate" aria-label="顯示我的位置">'+atlasGlyph.locate+'</button><button data-z="1" aria-label="放大">+</button><button data-z="-1" aria-label="縮小">−</button>'
+   d.innerHTML='<button class="ahotelbtn" aria-label="顯示住宿">'+atlasGlyph.bed+'</button><button class="alocate" aria-label="顯示我的位置">'+atlasGlyph.locate+'</button><button data-z="1" aria-label="放大">+</button><button data-z="-1" aria-label="縮小">−</button>'
    L.DomEvent.disableClickPropagation(d)
-   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)map.setZoom(map.getZoom()+ +b.dataset.z);else locate(b)}
+   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)map.setZoom(map.getZoom()+ +b.dataset.z);else if(b.classList.contains('ahotelbtn'))focusHotel();else locate(b)}
    return d
   }})
   new Tools({position:'bottomright'}).addTo(map)
@@ -179,6 +194,8 @@ function mountAtlas(){
    p.marker=L.marker([p.lat,p.lng],{title:p.name+' · '+p.kind,riseOnHover:true,icon:L.divIcon({html:atlasIcon(p.kind),className:'apin',iconSize:[32,32]})})
     .on('click',()=>focus(p)).on('add',()=>{if(active===p)p.marker.getElement()?.classList.add('on')})
   })
+  hotel.marker=L.marker([hotel.lat,hotel.lng],{title:'住宿 · '+HOTEL.name,zIndexOffset:900,keyboard:true,icon:L.divIcon({html:'<span><b>'+atlasGlyph.bed+'</b>住宿</span>',className:'ahome',iconSize:null})})
+   .on('click',focusHotel).addTo(map)
   sizePins()
   group.addTo(map)
   map.on('moveend',list)
