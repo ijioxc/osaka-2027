@@ -71,3 +71,4 @@
 #dbody #atlas .areset{color:#a9380a}
 #atlas .afilter input::placeholder{color:#656e70}
 #atlas .afilter{color-scheme:light}
+#osakaMap .leaflet-tile-pane{filter:grayscale(1) brightness(1.13) contrast(.68) brightness(1.12)}

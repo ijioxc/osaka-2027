@@ -99,7 +99,7 @@ function mountAtlas(){
   map=L.map('osakaMap',{maxZoom:19,minZoom:6,zoomControl:false,attributionControl:true})
   map.attributionControl.setPrefix(false)
   L.control.zoom({position:'bottomright'}).addTo(map)
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'})
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
     .on('tileerror',()=>{if(!failed){failed=true;list()}}).on('tileload',()=>{if(failed){failed=false;list()}}).addTo(map)
   function clusterBadge(g){
    const colors={}
