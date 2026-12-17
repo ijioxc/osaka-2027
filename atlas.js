@@ -89,31 +89,30 @@ function mountAtlas(){
   if(map){
    map.closePopup()
    group.clearLayers()
-   group.addLayers(filtered.map(p=>p.marker))
+   filtered.forEach(p=>group.addLayer(p.marker))
    if(initial)map.setView([34.678,135.503],13,{animate:false})
    else if(filtered.length)map.fitBounds(group.getBounds(),{maxZoom:17,paddingTopLeft:[32,148],paddingBottomRight:[38,106],animate:false})
   }
   list()
  }
- if(window.L&&L.markerClusterGroup){
+ if(window.L){
   map=L.map('osakaMap',{maxZoom:19,minZoom:6,zoomControl:false,attributionControl:true})
   map.attributionControl.setPrefix(false)
   L.control.zoom({position:'bottomright'}).addTo(map)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
     .on('tileerror',()=>{if(!failed){failed=true;list()}}).on('tileload',()=>{if(failed){failed=false;list()}}).addTo(map)
-  function clusterBadge(g){
-   const colors={}
-   for(const m of g.getAllChildMarkers())colors[m.options.tone]=(colors[m.options.tone]||0)+1
-   let angle=0
-   const stops=Object.entries(colors).map(([color,n])=>color+' '+angle+'deg '+(angle+=360*n/g.getChildCount())+'deg')
-   return '<span style="background:conic-gradient('+stops.join(',')+')"><b>'+g.getChildCount()+'</b></span>'
-  }
   map.on('click',()=>expand(false))
-  group=L.markerClusterGroup({maxClusterRadius:32,showCoverageOnHover:false,animate:false,iconCreateFunction:g=>L.divIcon({className:'agroup',html:clusterBadge(g),iconSize:[36,36]})})
+  group=L.featureGroup()
+  function sizePins(){
+   const z=map.getZoom()
+   map.getContainer().style.setProperty('--pin-scale',z<12?'.55':z<14?'.69':z<16?'.84':'1')
+  }
+  map.on('zoomend',sizePins)
   points.forEach(p=>{
-   p.marker=L.marker([p.lat,p.lng],{title:p.name+' · '+p.kind,tone:atlasKinds[p.kind][0],icon:L.divIcon({html:atlasIcon(p.kind),className:'apin',iconSize:[32,32]})}).on('click',()=>focus(p))
+   p.marker=L.marker([p.lat,p.lng],{title:p.name+' · '+p.kind,riseOnHover:true,icon:L.divIcon({html:atlasIcon(p.kind),className:'apin',iconSize:[32,32]})}).on('click',()=>focus(p))
   })
   map.setView([34.678,135.503],13)
+  sizePins()
   group.addTo(map)
   map.on('moveend',list)
   const observer=new ResizeObserver(()=>map.invalidateSize({pan:false}))
