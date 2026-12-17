@@ -23,20 +23,23 @@ const theme=()=>{
  document.querySelectorAll('meta[name="theme-color"]').forEach(el=>el.content=chosen==='dark'||(chosen==='system'&&el.media.includes('dark'))?'#141416':'#ececec')
 }
 theme()
-const dates=['六','日','一','二','三'],eng=['SAT','SUN','MON','TUE','WED']
-const nowDate=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})
-const today=days.findIndex((_,i)=>nowDate==='2027-01-'+pad(i+9))
-let di=Number.isInteger(today)&&today>=0?today:0,si=0,msel=0,events=[]
-const SEM=['全程','01/09','01/10','01/11','01/12','01/13'].map(id=>({id}))
+const dates=days.map(d=>d.split(' ')[1]),eng=dates.map(d=>['SUN','MON','TUE','WED','THU','FRI','SAT']['日一二三四五六'.indexOf(d)])
+const labels=days.map(d=>d.split(' ')[0].split('/').map(pad).join('/'))
+const range=labels[0]+' – '+labels.at(-1)
+const numbers=['一','二','三','四','五','六','七','八','九','十']
+const PAGES=['總覽',...days.map((_,i)=>numbers[i]||String(i+1))]
+const today=labels.indexOf(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'}).slice(5).replace('-','/'))
+let di=Math.max(0,today),si=0,events=[]
+const SEM=['全程',...labels].map(id=>({id}))
 const RING=[['行程','plan'],['美食','food'],['地圖','map'],['住宿','stay'],['投票','vote'],['收藏','saved']].map(([n,key])=>({n,key,cat:'旅程'})),CAT=[['旅程']]
 const types=['景點','美食','住宿']
 const byDay=i=>events.filter(e=>e.i===i)
 function collect(){
  events=days.flatMap((d,i)=>(data.plan[d]||[]).map(byId).filter(Boolean).map((x,j)=>{
   const key=i+'-'+x.id,t=x===HOTEL?'住宿':sights.includes(x)?'景點':'美食'
-  const name=x===HOTEL?(i===0?'入住':i===4?'退房':'住宿'):x.name
-  const short=(x===HOTEL?name:null)||({tsu:'通天閣',sky:'梅田藍天大廈',parco:'心齋橋',chiyo:'大阪豬排',lamp:'洋食',dekasan:'三明治',melt:'熱巧克力'})[x.id]||name
-  return {i,j,x,key,t,name,short,k:t==='住宿'?'ex':'hw',done:!!data.checked?.[key],info:x===HOTEL?(i===0?'18:00':i===4?'13:00':''):x.lo!=null?price(x):x.area}
+  const name=x===HOTEL?(i===0?'入住':d.startsWith('1/13 ')?'退房':'住宿'):x.name
+  const short=(x===HOTEL?name:null)||({tsu:'通天閣',sky:'藍天大廈',parco:'心齋橋',chiyo:'大阪豬排',lamp:'洋食',dekasan:'三明治',melt:'熱巧克力'})[x.id]||name
+  return {i,j,x,key,t,name,short,k:t==='住宿'?'ex':'hw',done:!!data.checked?.[key],info:x===HOTEL?(i===0?'18:00':d.startsWith('1/13 ')?'13:00':''):x.lo!=null?price(x):x.area}
  }))
 }
 const icon=k=>'<i class="md '+k+'"></i>'
@@ -44,25 +47,23 @@ const eventKey=e=>'data-event="'+safe(e.key)+'"'
 function item(e,w=false){
  return `<button class="it nd ${e.i===di?'td':''} ${e.done?'checked':''}" ${eventKey(e)}>${w?'':icon(e.k)}<div><b>${w?'<span class="wk">'+eng[e.i]+'</span>':''}${safe(e.name)}</b><div class="s" data-lv="3">${safe(e.info)}</div></div></button>`
 }
-function paintDay(){
+function paintDay(di){
+ const page=$('pg'+(di+1)),dots=page.querySelector('.dots'),todo=page.querySelector('.todo')
  const a=byDay(di),n=Math.max(9,a.length+2),slot=1
- $('dnext').innerHTML=`<button id="prevDay" aria-label="前一天">‹</button> 01/${pad(di+9)} 週${dates[di]} <button id="nextDay" aria-label="後一天">›</button>`
- $('prevDay').onclick=()=>choose((di+4)%5);$('nextDay').onclick=()=>choose((di+1)%5)
- $('railbox').dataset.s='a'
- $('dots').innerHTML=Array.from({length:n},(_,l)=>'<i class="dot e" style="top:'+((l+.5)*100/n)+'%"></i>').join('')+Array.from({length:n},(_,j)=>{
+ dots.innerHTML=Array.from({length:n},(_,l)=>'<i class="dot e" style="top:'+((l+.5)*100/n)+'%"></i>').join('')+Array.from({length:n},(_,j)=>{
   const e=a[j-slot],y=(Math.floor(j*n/(a.length+1))+.5)*100/n
   if(!e)return ''
   return `<button class="stop ${e.done?'checked':''}" style="top:${y}%" ${eventKey(e)}><span class="tick">${e.x===HOTEL?e.info:pad(e.j+1)}</span><i class="db ${e.k==='ex'?'ex':''}"></i><b>${safe(e.x===HOTEL?e.name+' · Namba South':e.name)}</b><small class="s" data-lv="3">${safe(e.x.area)} · ${safe(e.x.type)}</small></button>`
  }).join('')||''
- $('dots').innerHTML='<div class="daytrack" style="min-height:'+((a.length+1)*52)+'px">'+$('dots').innerHTML+'</div>'
- $('todo').innerHTML=[['景點與住宿',a.filter(e=>e.t!=='美食')],['美食',a.filter(e=>e.t==='美食')]].map(([label,xs])=>`<div class="blk"><div class="mono">${label} · ${xs.length}</div>${xs.map(e=>item(e)).join('')||'<button class="it s" data-go="plan">＋ 安排行程</button>'}</div>`).join('')+
- '<div class="daytools"><button data-go="plan">編輯行程</button><button data-go="map">地圖</button><button data-share>分享行程 ↗</button></div>'
+ dots.innerHTML='<div class="daytrack" style="min-height:'+((a.length+1)*52)+'px">'+dots.innerHTML+'</div>'
+ todo.innerHTML=[['景點與住宿',a.filter(e=>e.t!=='美食')],['美食',a.filter(e=>e.t==='美食')]].map(([label,xs])=>`<div class="blk"><div class="mono">${label} · ${xs.length}</div>${xs.map(e=>item(e)).join('')||'<button class="it s" data-go="plan">＋ 安排行程</button>'}</div>`).join('')+
+ '<div class="daytools"><button data-add="'+di+'">＋ 新增</button><button data-go="plan">編輯行程</button><button data-go="map">地圖</button><button data-share>分享行程 ↗</button></div>'
 }
-function choose(i){di=i;paintDay();paintWeek()}
+function jump(i){$('app').scrollTo({top:i*$('app').clientHeight,behavior:RM.matches?'instant':'smooth'})}
 function paintWeek(){
  const n=Math.max(4,...days.map((_,i)=>byDay(i).length)),h=100/n
  $('wdays').dataset.s='a';$('wdays').style.setProperty('--slots',n*38+'px')
- $('wdays').innerHTML='<div class="wg">'+Array.from({length:n},(_,j)=>`<span style="top:${(j+.5)*h}%">${j+1}</span>`).join('')+'</div>'+days.map((d,i)=>`<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">${dates[i]}<small>${i+9}</small></button></b><div class="wcol">${Array.from({length:n},(_,j)=>{
+ $('wdays').innerHTML='<div class="wg">'+Array.from({length:n},(_,j)=>`<span style="top:${(j+.5)*h}%">${j+1}</span>`).join('')+'</div>'+days.map((d,i)=>`<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${Array.from({length:n},(_,j)=>{
   const e=byDay(i)[j]
   if(!e)return `<i class="emptydot" style="top:${(j+.5)*h}%"></i>`
   return `<button class="wb ${e.k==='ex'?'ex':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}" style="top:calc(${j*h}% + 3px);height:calc(${h}% - 6px)"><span>${safe([...e.short].slice(0,Math.max(1,Math.floor(17/n))).join(''))}</span></button>`
@@ -72,22 +73,8 @@ function paintWeek(){
  $(id).innerHTML=`<div class="blk"><div class="mono bh">${icon(k)} ${label} · ${xs.length}</div>${xs.map(e=>item(e,true)).join('')}</div>`
  }
 }
-function paintMonth(){
- let h=[...'一二三四五六日'].map(d=>'<div class="h">'+d+'</div>').join('')
- for(let d=1;d<=31;d++){
- const xs=byDay(d-9)
- h+=`<button data-num="${d}" class="${xs.length?'wk':''} ${d===msel?'sel':''} ${nowDate==='2027-01-'+pad(d)?'today':''}" style="${d===1?'grid-column:5':''}">${icon(xs.some(e=>e.k==='ex')?'ex':xs.length?'hw':'e')}<span data-lv="3">${d}</span></button>`
- }
- $('cal').innerHTML=h
- $('evh').textContent=msel?'01/'+pad(msel):'全部行程'
- const block=xs=>'<div class="mwk">'+xs.map((e,i)=>(xs[i-1]?.i===e.i?'':`<span class="d" data-lv="3" style="grid-row:span ${xs.filter(o=>o.i===e.i).length}">${e.i+9}</span>`)+`<button class="mev ${e.done?'gone':''}" ${eventKey(e)}>${icon(e.k)}<span>${safe(e.name)}</span></button>`).join('')+'</div>'
- $('evs').classList.toggle('one',!!msel)
- $('evs').innerHTML=msel?(byDay(msel-9).length?block(byDay(msel-9)):'<div class="s">當天沒有安排</div>'):block(events.filter(e=>e.i<2))+block(events.filter(e=>e.i>=2))
-}
-$('cal').onclick=e=>{const k=+e.target.closest('[data-num]')?.dataset.num;if(k){msel=msel===k?0:k;paintMonth()}}
-$('addb').onclick=()=>pick(days[msel>=9&&msel<=13?msel-9:di])
 function setSem(i){
- si=Math.max(0,Math.min(5,i))
+ si=Math.max(0,Math.min(days.length,i))
  const xs=si?byDay(si-1):events,total=xs.length,done=xs.filter(e=>e.done).length
  function ring(a,b,large=false){
  const r=large?40:18,L=2*Math.PI*r,c=large?56:22
@@ -97,26 +84,40 @@ function setSem(i){
  const list=xs.filter(e=>e.t===t),n=list.filter(e=>e.done).length
  return !list.length?'':`<div class="cg">${ring(n,list.length)}<div><div class="lbl"><span>${t}</span><span data-lv="3">${n} / ${list.length}</span></div><div class="rows">${list.map(e=>`<button ${eventKey(e)}>${safe(e.short)} <span data-lv="3">${e.done?'✓':'—'}</span></button>`).join('')}</div></div></div>`
  }).join('')
- $('semv').innerHTML=`<div class="semc"><div class="credit">${ring(done,total,true)}<div><h1>${si?days[si-1]:'大阪 · 全程'}</h1><div class="s">已完成 ${done} / ${total} 項</div><div class="s" data-lv="3">2027 · 01/09 – 01/13</div></div></div><div id="yearWeeks" aria-label="2027 每週，一點一週">${Array.from({length:52},(_,j)=>'<i class="'+(j<2?'tripweek':'')+'"></i>').join('')}</div><div class="grp">${groups}</div></div>`
+ $('semv').innerHTML=`<div class="semc"><div class="credit">${ring(done,total,true)}<div><h1>${si?days[si-1]:'大阪 · 全程'}</h1><div class="s">已完成 ${done} / ${total} 項</div><div class="s" data-lv="3">2027 · ${range}</div></div></div><div hidden id="yearWeeks" aria-label="2027 每週，一點一週">${Array.from({length:52},(_,j)=>'<i class="'+(j<2?'tripweek':'')+'"></i>').join('')}</div><div class="grp">${groups}</div></div>`
 }
 function edges(){
- $('weeks').innerHTML=Array.from({length:4},(_,i)=>'<i class="'+(i===pg?'now':'')+'"></i>').join('')
- $('weeks').setAttribute('aria-label','第 '+(pg+1)+' 頁，共四頁')
+ $('weeks').innerHTML=PAGES.map((_,i)=>'<i class="'+(i===pg?'now':'')+'"></i>').join('')
+ $('weeks').setAttribute('aria-label','第 '+(pg+1)+' 頁，共 '+PAGES.length+' 頁')
 }
-function paint(){collect();paintDay();paintWeek();paintMonth();setSem(si);applyHints()}
-const PAGES=['日','週','月','年'];let home=+(store.get('home')||0);if(!(home>=0&&home<4))home=0;
-// pg 是目前停在第幾頁；頁名、右邊日期和 ★ 都跟著它換
-let pg=home;
-$('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}">${p}</button>`).join('');
-function paintPins(){const b=$('pin'),on=pg===home;b.classList.toggle('on',on);b.innerHTML=on?'★ 主頁':'☆<span data-lv="4"> 設為主頁</span>';b.setAttribute('aria-label',on?'目前的主頁':'設為主頁');b.setAttribute('aria-pressed',on)}
-function paintBar(){document.querySelectorAll('#bar [data-go]').forEach((b,i)=>{b.classList.toggle('on',i===pg);if(i===pg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  [...$('whens').children].forEach((w,i)=>w.classList.toggle('on',i===pg));paintPins();edges()}
-$('pin').onclick=()=>{home=pg;store.set('home',home);paintPins();edges()};
-// 頁名列在 #app 外面，滾輪停在上面時轉給 #app，才不會卡住
-$('bar').addEventListener('wheel',e=>{$('app').scrollBy(0,e.deltaY)},{passive:true});
-$('app').addEventListener('scroll',()=>{const k=Math.round($('app').scrollTop/$('app').clientHeight);if(k!==pg){pg=k;paintBar();if(k===1){const w=$('wk');w.classList.remove('in');void w.offsetWidth;w.classList.add('in')}}});
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$('pg'+b.dataset.go).scrollIntoView({behavior:RM.matches?'instant':'smooth'}));
-
+function paint(){
+ collect();days.forEach((_,i)=>paintDay(i));paintWeek();applyHints()
+ $('range').textContent='OSAKA 2027 · '+range
+ $('progress').textContent='已完成 '+events.filter(e=>e.done).length+' / '+events.length+' ↗'
+}
+let home=+(store.get('trip-home')||0)
+if(!PAGES[home])home=0
+let pg=home
+$('app').insertAdjacentHTML('beforeend',days.map((d,i)=>`<section class="page" id="pg${i+1}" aria-label="第${PAGES[i+1]}天">
+ <div class="top triptitle"><span class="mono">DAY ${pad(i+1)}　/　${labels[i]} 週${dates[i]}</span><button class="pin" data-date-home>回總覽 ↗</button></div>
+ <div class="railbox" data-s="a"><div class="dots"></div><div class="todo"></div></div></section>`).join(''))
+$('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}" aria-label="${i?'第'+p+'天 '+days[i-1]:p}">${p}</button>`).join('')
+function paintBar(){
+ document.querySelectorAll('#bar [data-go]').forEach((b,i)=>{b.classList.toggle('on',i===pg);if(i===pg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+ const b=$('pin'),on=home===pg;b.textContent=on?'★':'☆';b.setAttribute('aria-label',on?'已設為主頁':'設為主頁');b.setAttribute('aria-pressed',on)
+ edges()
+}
+$('pin').onclick=()=>{home=pg;store.set('trip-home',home);paintBar();toast('已將'+(pg?'第'+PAGES[pg]+'天':'總覽')+'設為主頁')}
+$('bar').addEventListener('wheel',e=>$('app').scrollBy(0,e.deltaY),{passive:true})
+$('app').addEventListener('scroll',()=>{
+ const k=Math.max(0,Math.min(days.length,Math.round($('app').scrollTop/$('app').clientHeight)))
+ if(k!==pg){pg=k;paintBar();if(k){di=k-1;paintWeek()}}
+})
+document.querySelectorAll('#bar [data-go]').forEach(b=>b.onclick=()=>jump(+b.dataset.go))
+$('progress').onclick=()=>{
+ modal('<h2>旅程進度</h2><div id="semv"></div>')
+ setSem(0)
+}
 const NS='http://www.w3.org/2000/svg',S=$('dial'),CC=300,TOP=262,SPAN=80,HUB=72,RT=268,GAP=.5;let ac,mode='closed',it=-1,hub=false,kind='course',big=false;
 // sem 和 disc 都是只有一類的輪盤：學期頁選學期、討論頁選四類；cur 是目前選的那一個
 const flat=()=>kind==='sem'||kind==='disc',cur=()=>kind==='sem'?si:di,setCur=i=>kind==='sem'?setSem(i):null;
@@ -220,7 +221,6 @@ new MutationObserver(()=>$('glass').setAttribute('class',S.getAttribute('class')
 build();
 // 翻到學期頁，輪盤換成學期，但平常縮在角落不擋成績；手指按上去才放大，放開縮回。離開學期頁就換回課程
 function setKind(k){kind=k;hub=false;it=-1;build();setMode('closed')}
-let pT=0;$('app').addEventListener('scroll',()=>{clearTimeout(pT);pT=setTimeout(()=>{if(kind==='disc')return;const k=Math.round($('app').scrollTop/$('app').clientHeight)===3?'sem':'course';if(k!==kind)setKind(k)},120)});
 const textSet=()=>`<div class="seg3" role="radiogroup" aria-label="文字量">${[['full','完整'],['std','標準'],['min','精簡']].map(([k,t])=>`<button role="radio" aria-checked="${k===TL}" data-t="${k}"${k===TL?' class="on"':''}>${t}</button>`).join('')}</div>
   <div class="s" style="margin-top:10px;line-height:1.6">完整：全部說明和教學提示<br>標準：拿掉教學提示<br>精簡：只留一句話和名稱，其他看點和圖示</div>
   <div class="s" data-lv="4" style="margin-top:10px">教學提示做過 3 次就會自己消失。</div>`;
@@ -273,11 +273,13 @@ function detail(e){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.event){const x=events.find(x=>x.key===b.dataset.event);if(x)detail(x)}
- if(b.dataset.date){choose(+b.dataset.date);$('app').scrollTo({top:0,behavior:RM.matches?'instant':'smooth'})}
+ if(b.dataset.date!=null)jump(+b.dataset.date+1)
+ if(b.hasAttribute('data-date-home'))jump(0)
+ if(b.dataset.add!=null)pick(days[+b.dataset.add])
  if(b.hasAttribute('data-share'))shareTrip()
 })
 paint();paintBar();mark();show()
-if(home){$('app').scrollTop=home*$('app').clientHeight;if(home===3)setKind('sem')}
+if(home){$('app').scrollTop=home*$('app').clientHeight;}
 return {paint,drawer}
 })()
 receive()

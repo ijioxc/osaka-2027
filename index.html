@@ -13,43 +13,15 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="campus.css?v=5"><link rel="icon" href="icon.svg"></head><body>
+<link rel="stylesheet" href="campus.css?v=6"><link rel="icon" href="icon.svg"></head><body>
 <div id="app">
-<section class="page" id="pg0" aria-label="日">
-  <div class="top"></div>
-  <div id="railbox">
-    <div id="dots"><div id="pts"></div><i id="knob"></i><div id="ticks" data-lv="3"></div><div id="labs"></div>
-      </div>
-    <div id="todo"></div>
-  </div>
-</section>
-
-<section class="page" id="pg1" aria-label="週">
-  <div class="top"></div>
+<section class="page" id="pg0" aria-label="行程總覽">
+  <div class="top triptitle"><span class="mono" id="range"></span><button class="pin" id="progress"></button></div>
   <div id="wk"><div id="wdays"></div><div id="wbot"><div id="whw"></div><div id="wtask"></div></div></div>
 </section>
 
-<section class="page" id="pg2" aria-label="月">
-  <div class="top"></div>
-  <div id="cal"></div>
-  <div id="mlist">
-    <div class="top sec"><span class="mono" id="evh"></span><button class="add" id="addb">＋ 新增</button></div>
-
-    <div id="evs"></div>
-  </div>
-</section>
-
-<section class="page" id="pg3" aria-label="年">
-  <div class="top"></div>
-  <div class="mono" data-lv="4" data-hint="semdial" style="position:absolute;top:66px">轉右下輪盤查看每日進度</div>
-  <div id="semv"></div>
-</section>
 </div>
-
-<header id="bar" class="top"><nav class="idx" aria-label="頁面"></nav>
-<span id="whens"><span class="mono when" id="dnext"></span><span class="mono when">01/09 – 01/13</span><span class="mono when" id="mwhen">2027 / 01</span><span class="mono when">2027 年度</span></span>
-  <button class="pin" id="pin"></button></header>
-
+<header id="bar" class="top"><nav class="idx" aria-label="旅程日期"></nav><button class="pin" id="pin"></button></header>
 <div id="weeks" class="wkd" role="img"></div>
 
 <div id="stage">
@@ -79,4 +51,4 @@
 </div>
 
 <dialog id="modal" class="dialog"></dialog><div id="toast" class="toast off" role="status"></div>
-<script src="app.js?v=5"></script><script src="views.js?v=5"></script></body></html>
+<script src="app.js?v=6"></script><script src="views.js?v=6"></script></body></html>
