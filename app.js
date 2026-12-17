@@ -36,23 +36,27 @@ const mapURL=x=>x.id==='chiyo'?x.link:'https://www.google.com/maps/search/?api=1
 const directionURL=x=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address+' 日本')+'&destination='+encodeURIComponent((x.address||x.name)+' 日本')+'&travelmode=transit';
 const srcURL=s=>{try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function toast(s){let t=$('#toast');t.textContent=s;t.classList.remove('off');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.add('off'),1800)}
-function go(t){tab=t;q='';category='全部';area='全部';showFav=false;render();window.scrollTo({top:0,behavior:'instant'})}
+function go(t){if(t==='home'){selected=-1;kind='全部'}tab=t;q='';category='全部';area='全部';showFav=false;render();window.scrollTo({top:0,behavior:'instant'})}
 function toggleFav(id){const i=data.favorites.indexOf(id);if(i>=0)data.favorites.splice(i,1);else data.favorites.push(id);persist();render();toast(i>=0?'已移除收藏':'已收藏')}
 function foodCard(x){return '<article class="food-card"><div class="food-top"><span class="category"><i class="dot"></i>'+safe(x.type)+'</span><button class="fav '+(data.favorites.includes(x.id)?'on':'')+'" aria-label="收藏 '+safe(x.name)+'" data-action="fav" data-id="'+safe(x.id)+'">'+(data.favorites.includes(x.id)?'♥':'♡')+'</button></div><div><h3>'+safe(x.name)+'</h3><div class="subtitle">'+safe(x.desc)+'</div></div><div class="price">'+price(x)+'</div><div class="meta"><span class="rating">'+(x.rating==='待查'?'評價待查':'★ '+safe(x.rating)+'（舊紀錄）')+'</span><br>'+safe(x.area)+' · '+(x.dist!=null?'約 '+x.dist+' km':'距離待查')+' · '+travel(x)+'<br>候位：'+safe(x.wait||'待查')+'</div>'+links(x)+'<div class="cardActions">'+voteButton(x)+'<button data-action="detail" data-id="'+safe(x.id)+'">詳情</button><button data-action="addplan" data-id="'+safe(x.id)+'">＋行程</button></div></article>'}
 function section(title,more=''){return '<div class="sectionTitle"><h2>'+title+'</h2>'+more+'</div>'}
 function hotelHTML(){return '<div class="panel hotel"><div class="hotel-mark">⌂</div><div class="grow"><h3>'+HOTEL.name+'</h3><p>'+HOTEL.desc+'</p><p>'+HOTEL.address+'</p></div><a class="smallbtn" href="'+mapURL(HOTEL)+'" target="_blank" rel="noopener">導航</a></div><details class="panel"><summary>車站、設備與入住資訊</summary><p>今宮戎站、惠美須町站步行約 4 分，大國町站約 10 分。大樓有電梯、網路、空調與浴室乾燥設備。</p><p>入住與退房時間沿用原行程，房型、取鑰匙及寄放行李請以訂房通知為準。</p><a href="https://temco-co.com/list/article/hotel-vievle-namba-south-2/" target="_blank" rel="noopener">查看物業資料 ↗</a></details>'}
 function planCount(){return Object.values(data.plan).reduce((n,a)=>n+a.length,0)}
-function home(){return '<section class="hero"><div class="eyebrow">日本・大阪　/　OSA 27</div><h1>OSAKA<br>旅程</h1><p>2027 / 01.09 — 01.13</p><div class="heroBottom"><span>四人同行 · 難波南出發</span><span class="chip">5 天 4 夜</span></div></section><div class="stats"><button class="stat" data-go="food"><b>'+foods().length+'</b><span>餐廳候選</span></button><button class="stat" data-go="saved"><b>'+data.favorites.length+'</b><span>我的收藏</span></button><button class="stat" data-go="plan"><b>'+planCount()+'</b><span>行程項目</span></button></div>'+section('住宿')+hotelHTML()+section('精選口袋名單','<button class="smallbtn" data-go="food">預算篩選</button>')+'<div class="grid">'+recommended.map(id=>foodCard(byId(id))).join('')+'</div>'+section('原始分享連結','<button class="smallbtn" data-action="newlink">＋新增連結</button>')+'<div class="panel mini-list">'+[
+function home(){return overview()+section('住宿')+hotelHTML()+section('精選口袋名單','<button class="smallbtn" data-go="food">預算篩選</button>')+'<div class="grid">'+recommended.map(id=>foodCard(byId(id))).join('')+'</div>'+section('原始分享連結','<button class="smallbtn" data-action="newlink">＋新增連結</button>')+'<div class="panel mini-list">'+[
 ['千代松 Google 地圖','https://maps.app.goo.gl/QH2Hgt7pXsstrjvz9'],['Dekasan 牛排三明治','https://www.instagram.com/share/EWhRSf0VN'],['Grill Lamp-tei ＋ 月盗','https://www.instagram.com/share/EvJ5U6Vm8'],['Melt Chocolate 熱巧克力','https://www.instagram.com/share/Bm2eovXNZR']
 ].map(a=>'<div class="mini-row"><div class="symbol">↗</div><div class="textgrow"><strong>'+a[0]+'</strong><small>原始分享</small></div><a class="smallbtn" target="_blank" rel="noopener" href="'+a[1]+'">開啟</a></div>').join('')+'</div><p class="footnote">餐費為參考值，Lamp-tei 和 Dekasan 採原清單預算。價格按 ¥1 ≈ NT$0.204 換算；距離為住宿出發粗估。評價來源不同，不能直接排名。營業與排隊時間須行前再確認。</p>'}
-function title(t,s){return '<div class="page-title"><h1>'+t+'</h1><p>'+s+'</p></div>'}
+function title(t,s){return '<div class="hero"><div class="caps">OSAKA / 2027</div><h1>'+t+'</h1><p>'+s+'</p></div>'}
 function filterList(){let a=foods().filter(x=>(!data.cap||(x.hi!=null&&yen(x.hi)<=data.cap))&&(category==='全部'||x.type===category)&&(area==='全部'||x.area===area)&&(!q||[x.name,x.desc,x.area,x.type].join(' ').toLowerCase().includes(q.toLowerCase()))&&(!showFav||data.favorites.includes(x.id)));if(sort==='價格低至高')a.sort((a,b)=>(a.lo??Infinity)-(b.lo??Infinity));if(sort==='距離近至遠')a.sort((a,b)=>(a.dist??Infinity)-(b.dist??Infinity));if(sort==='推薦')a.sort((a,b)=>(recommended.includes(a.id)?recommended.indexOf(a.id):99)-(recommended.includes(b.id)?recommended.indexOf(b.id):99));return a}
 function food(){return title('大阪美食','每人餐費按 ¥1 ≈ NT$0.204 試算。距離由住宿起算，步行按每小時 4 公里估算，搭車請看路線。')+budget()+'<div class="searchbar"><input id="search" placeholder="搜尋餐廳、料理或商圈" value="'+safe(q)+'"><button class="smallbtn primary" data-action="newplace">＋新增</button></div><div class="filters">'+['全部',...new Set(foods().map(x=>x.type))].map(s=>'<button class="pill '+(category===s?'active':'')+'" data-cat="'+safe(s)+'">'+safe(s)+'</button>').join('')+'</div><div class="tools"><select id="area" aria-label="商圈">'+['全部',...new Set(foods().map(x=>x.area))].map(s=>'<option '+(s===area?'selected':'')+'>'+safe(s)+'</option>').join('')+'</select><select id="sort" aria-label="排序">'+['推薦','價格低至高','距離近至遠'].map(s=>'<option '+(s===sort?'selected':'')+'>'+s+'</option>').join('')+'</select><small id="count"></small></div><div class="grid" id="foodGrid"></div><p class="footnote">價位為選定餐點或預算。未確認資料標記待查；點開詳情可查看來源。</p>'}
 function refreshFoods(){let a=filterList();$('#foodGrid').innerHTML=a.length?a.map(foodCard).join(''):'<div class="empty">沒有符合條件的餐廳</div>';$('#count').textContent=a.length+' 間';split()}
 function mapPage(){let x=byId(mapId)||HOTEL;return title('大阪地圖','選擇地點，查看位置或開啟 Google Maps 路線。')+'<div class="panel"><div class="linkrow"><div class="grow"><strong>'+safe(x.name)+'</strong><p class="muted">'+safe(x.address)+'</p></div><a class="smallbtn primary" href="'+mapURL(x)+'" target="_blank" rel="noopener">Google Maps</a></div><iframe class="map-frame" title="選定地點地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q='+encodeURIComponent((x.address||x.name)+' 日本')+'&amp;z=14&amp;output=embed"></iframe><p class="muted">如地圖無法載入，使用 Google Maps 按鈕。'+(x.id!=='hotel'?' <a target="_blank" rel="noopener" href="'+directionURL(x)+'">從住宿規劃路線</a>':'')+'</p></div>'+section('地點清單')+'<div class="filters">'+['全部',...new Set(all().map(x=>x.area))].map(a=>'<button class="pill '+(area===a?'active':'')+'" data-area="'+safe(a)+'">'+safe(a)+'</button>').join('')+'</div><div class="map-list">'+all().filter(x=>area==='全部'||x.area===area).map(y=>'<div class="map-row '+(y.id===x.id?'active':'')+'"><button class="grow" data-action="selectmap" data-id="'+safe(y.id)+'"><strong>'+safe(y.name)+'</strong><small>'+safe(y.area)+' · '+safe(y.type)+'</small></button><a class="smallbtn" target="_blank" rel="noopener" href="'+mapURL(y)+'">導航</a></div>').join('')+'</div>'}
 function plan(){let list=Object.values(data.plan).flat().map(byId).filter(Boolean),lo=list.reduce((n,x)=>n+(x.lo||0),0),hi=list.reduce((n,x)=>n+(x.hi||0),0);return title('每日行程','建議順序可調整，點地名看地圖。時段為原草案建議。')+'<div class="panel"><div class="muted">已排餐飲預算／人（僅已知價格）</div><div class="budget-total">NT$'+yen(lo)+(hi!==lo?'–'+yen(hi):'')+'</div><div class="muted">四人約 NT$'+yen(lo*4)+'–'+yen(hi*4)+'</div><div class="actions"><button class="smallbtn primary" data-action="draft">套用草案</button><button class="smallbtn" data-action="shareplan">複製行程</button></div></div>'+section('1/9 — 1/13')+days.map((d,i)=>{let items=data.plan[d]||[];return '<div class="day-card"><div class="day-head"><div><h3>'+d+'</h3><small>'+dayNotes[i]+'</small></div><button class="smallbtn" data-action="pick" data-day="'+d+'">＋新增</button></div>'+route(items)+(items.length?items.map((id,j)=>{let x=byId(id);return x?'<div class="trip-item"><div class="grow"><a target="_blank" rel="noopener" href="'+mapURL(x)+'"><strong>'+safe(x.name)+' ↗</strong></a><div class="muted">'+safe(x.area)+' · '+(x.lo!=null?price(x):x.type)+'</div></div><button data-action="move" data-day="'+d+'" data-index="'+j+'" data-dir="-1" aria-label="上移">↑</button><button data-action="move" data-day="'+d+'" data-index="'+j+'" data-dir="1" aria-label="下移">↓</button><button data-action="remove" data-day="'+d+'" data-index="'+j+'" aria-label="移除">×</button></div>':''}).join(''):'<p class="muted">尚未安排</p>')+'</div>'}).join('')+'<p class="footnote">草案僅依商圈分組，並非即時交通、營業或排隊驗證。每個地點可開啟導航自行確認。</p>'}
 function saved(){let a=foods().filter(x=>data.favorites.includes(x.id));return title('我的收藏','愛心只存在這台裝置，投票可分享給同行朋友。')+ballot()+'<div class="grid">'+(a.length?a.map(foodCard).join(''):'<div class="empty">尚未收藏餐廳<br><button class="smallbtn" data-go="food">查看美食</button></div>')+'</div>'+section('待確認連結','<button class="smallbtn" data-action="newlink">＋新增</button>')+'<div class="panel">'+(data.pending.length?data.pending.map((p,i)=>'<div class="mini-row"><div class="textgrow"><strong>'+safe(p.name||'待辨識連結')+'</strong><small>等待人工確認店名及資訊</small></div><a class="smallbtn" target="_blank" rel="noopener" href="'+safe(p.url)+'">開啟</a><button class="smallbtn" data-action="del-link" data-index="'+i+'">移除</button></div>').join(''):'<div class="muted">貼上 IG 或 Google Maps 分享連結，保留待查資料。</div>')+'</div><p class="footnote">收藏、行程、新增地點保存在目前瀏覽器；不同手機不會自動同步。</p>'}
-function render(){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('#app').innerHTML=({home,food,map:mapPage,plan,saved}[tab])();if(tab==='food')refreshFoods()}
+function render(){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
+ $('#hintlabel').textContent=pages[tab]
+ document.querySelectorAll('.quick button').forEach(b=>b.classList.toggle('current',b.dataset.go===tab))
+ $('#app').innerHTML=({home,food,map:mapPage,plan,saved}[tab])();if(tab==='food')refreshFoods()}
 function modal(html){let m=$('#modal');m.innerHTML='<button class="iconbtn close" data-action="close" aria-label="關閉">×</button>'+html;if(!m.open)m.showModal()}
 function details(id){let x=byId(id);if(!x)return;modal('<h2>'+safe(x.name)+'</h2><span class="badge">'+safe(x.area)+'</span><p>'+safe(x.desc)+'</p><div class="price">'+price(x)+'</div><p>日幣：'+(x.lo==null?'待查':x.lo===x.hi?'¥'+x.lo:'¥'+x.lo+'–'+x.hi)+'</p><p class="meta">評價（舊紀錄）：'+safe(x.rating||'待查')+'<br>排隊／預約：'+safe(x.wait||'待查')+'<br>距離住宿：'+(x.dist==null?'待查':'約 '+x.dist+' km（粗估）')+' · '+travel(x)+'<br>地址：'+safe(x.address)+'</p><div class="actions"><a class="smallbtn primary" target="_blank" rel="noopener" href="'+mapURL(x)+'">Google Maps</a><a class="smallbtn" target="_blank" rel="noopener" href="'+directionURL(x)+'">從住宿導航</a>'+(srcURL(x.link)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.link))+'">原始分享</a>':'')+(srcURL(x.source)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.source))+'">資料來源</a>':'')+'<button class="smallbtn" data-action="addplan" data-id="'+safe(id)+'">＋行程</button></div>')}
 function chooseDay(id){let x=byId(id);if(!x)return;modal('<h2>安排 '+safe(x.name)+'</h2><div class="form"><label>選擇日期<select id="chooseDay">'+days.map(d=>'<option>'+d+'</option>').join('')+'</select></label><button class="smallbtn primary full" data-action="confirm-add" data-id="'+safe(id)+'">加入行程</button></div>')}
@@ -83,7 +87,8 @@ function budget(){
  return '<div class="panel money"><label>每人每餐上限（NT$）<input type="number" min="0" inputmode="numeric" placeholder="不限" id="cap" value="'+(data.cap||'')+'"></label><div class="links">'+[200,350,550,0].map(v=>'<button data-limit="'+v+'">'+(v?'$'+v:'不限')+'</button>').join('')+'</div><div class="muted" id="split"></div></div>'
 }
 function split(){
- if(!$('#split'))return
+ if(!$("#split"))return
+ document.querySelectorAll('[data-limit]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.limit)===(data.cap||0)))
  let left=data.cap||0
  const names=[]
  for(let x of filterList().filter(x=>x.hi!=null).sort((a,b)=>a.hi-b.hi)){
@@ -136,4 +141,51 @@ function receive(){
  }catch{toast('分享內容無法讀取')}
 }
 window.addEventListener('hashchange',receive)
+const pages={home:'旅程總覽',food:'大阪美食',map:'大阪地圖',plan:'每日行程',saved:'收藏與投票'}
+const weekdays=['SAT','SUN','MON','TUE','WED']
+let selected=-1,kind='全部'
+data.checked ||= {}
+function overview(){
+ const rows=days.flatMap((d,i)=>(data.plan[d]||[]).map(id=>({i,x:byId(id),key:i+'-'+id}))).filter(r=>r.x)
+ const shown=rows.filter(({i,x})=>(selected<0||selected===i)&&(kind==='全部'||kind===(x===HOTEL?'住宿':sights.includes(x)?'景點':'美食')))
+ const arrow=(n,label)=>`<button class="chev" data-date="${n}" aria-label="${label}" ${n < -1||n>4?'disabled':''}><svg viewBox="0 0 16 16" fill="none"><path d="${label==='前一天'?'M10 3 5 8l5 5':'M6 3l5 5-5 5'}" stroke="currentColor" stroke-width="1.5"/></svg></button>`
+ return `<div class="hero"><div class="caps">OSAKA / 2027</div><h1>大阪旅程</h1></div>
+ <div class="period">${arrow(selected-1,'前一天')}<strong>01/09 — 01/13</strong><button class="reset" data-date="-1">${selected<0?'五天四夜':'顯示全部'}</button>${arrow(selected+1,'後一天')}</div>
+ <div class="timeline">${days.map((d,i)=>{
+ const n=rows.filter(r=>r.i===i&&!data.checked[r.key]).length
+ return `<button class="day" data-date="${i===selected?-1:i}" aria-pressed="${i===selected}" aria-label="${d}，${n} 項未完成"><small>${weekdays[i]}</small><time>${String(i+9).padStart(2,'0')}</time><span class="dotgrid">${Array.from({length:6},(_,j)=>'<i class="'+(j<n?'full':'')+'"></i>').join('')}</span></button>`
+ }).join('')}</div>
+ <div class="tripfilters"><div class="types">${['全部','美食','景點','住宿'].map(k=>`<button data-kind="${k}" aria-pressed="${kind===k}">${k}</button>`).join('')}</div><span class="caps" id="summary" aria-live="polite">${shown.filter(r=>!data.checked[r.key]).length} 項未完成</span></div>
+ ${shown.map(({x,i,key})=>{
+ const done=!!data.checked[key],name=x===HOTEL?(i===0?'入住 · 18:00':i===4?'退房 · 13:00':x.name):x.name
+ return `<div class="entry ${done?'done':'open'}"><span class="tag">${weekdays[i]}</span><button class="row" data-place="${safe(x.id)}"><div class="meta">${safe(x.area)} · ${safe(x.type)} ${x.lo!=null?price(x):''}</div><div class="taskname">${safe(name)}</div></button><button class="checker" data-check="${safe(key)}" aria-pressed="${done}" aria-label="完成 ${safe(name)}"><i class="mark"></i></button></div>`
+ }).join('')||'<p class="muted">這個分類還沒有行程。</p>'}
+ <div class="actions shortcuts"><button data-go="plan">編輯行程 ↗</button><button data-go="map">查看地圖 ↗</button><button data-go="saved">收藏與投票 ↗</button></div>`
+}
+function menu(open){
+ $('#shade').hidden=$('#wheel').hidden=!open
+ $('#dial').hidden=$('#hint').hidden=open
+ $('#dial').setAttribute('aria-expanded',open)
+ if(open)$('#wheel [aria-pressed=true]').focus({preventScroll:true})
+ else $('#dial').focus({preventScroll:true})
+}
+$('#hint').onclick=$('#dial').onclick=()=>menu(true)
+$('#shade').onclick=$('#shut').onclick=()=>menu(false)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wheel').hidden)menu(false)})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const {date,kind:k,check,place,tab:t}=b.dataset
+ if(t)menu(false)
+ if(date!=null){selected=Number(date);render()}
+ if(k){kind=k;render()}
+ if(check){data.checked[check]=!data.checked[check];persist();render()}
+ if(place){
+ const x=byId(place)
+ if(x===HOTEL)modal('<h2>住宿資訊</h2>'+hotelHTML())
+ else if(sights.includes(x))modal('<h2>'+safe(x.name)+'</h2><p>'+safe(x.desc)+'</p><p>'+safe(x.address)+'</p><div class="actions"><a class="smallbtn primary" href="'+directionURL(x)+'" target="_blank" rel="noopener">從住宿導航 ↗</a><button class="smallbtn" data-view="'+x.id+'">看地圖</button></div>')
+ else details(place)
+ }
+ if(b.dataset.view)$('#modal').close()
+})
+
 render();receive()
