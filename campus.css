@@ -803,3 +803,26 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 .lodging h2{margin:14px 0 8px;font-size:clamp(23px,6vw,30px);line-height:1.17;letter-spacing:-.04em;text-wrap:balance}
 .lodging p,.lodging a{font-size:14px;line-height:1.65;margin:0;color:var(--mute)}
 .lodging a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg)}
+.menuview,.dish{max-width:640px;margin:auto}
+.menuhead,.findmeal,.dishline,.tally,.dishname{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.menuhead h2{font-size:28px;letter-spacing:-.05em;margin:0}
+.menuhead button,.readmeal,#refine{font-size:13px;min-height:44px;white-space:nowrap}
+.tally{width:100%;border-radius:16px;background:var(--fg);color:var(--disc);padding:14px 16px;margin:14px 0 16px;text-align:left;font-weight:650;font-size:16px}
+#dbody .tally small{display:block;color:inherit;opacity:.78;margin-top:3px;font-weight:400}
+.tally span:last-child{font-size:13px}
+.findmeal input,#refine{background:var(--disc);border:1px solid var(--line);border-radius:13px;height:44px;padding:0 12px}
+#mealfilters{font-size:14px;padding-top:14px}
+#mealfilters select{margin:6px 0 10px}
+.menuview #sort{width:auto;border:none;background:transparent;font-size:13px;padding:8px 0;min-height:42px}
+#dbody .menuview .filters{margin:6px 0 0;border-bottom:1px solid var(--line);gap:20px}
+.dish{border-top:1px solid var(--line);padding:8px 0 18px}
+.dishline{color:var(--mute);font-size:13px}
+.dishline button,.dishline strong{color:var(--fg)}
+.dishline strong{font-size:18px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dishname{font-size:21px;font-weight:650;letter-spacing:-.04em;text-align:left;width:100%;min-height:36px}
+.dishname span{color:var(--mute)}
+.dishdesc{font-size:14px;line-height:1.6;margin:4px 0 10px}
+.dishline:last-child{margin-top:12px;flex-wrap:wrap}
+.dish .taste{background:var(--hub);padding:2px;border-radius:14px}
+#dbody .dish .taste button{border-radius:12px;min-height:40px}
+@media(max-width:360px){.dishline{gap:4px}#dbody .dish .taste button{padding-inline:7px}.readmeal{font-size:12px}}
