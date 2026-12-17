@@ -90,6 +90,7 @@ function paintWeek(){
   return `<button class="wb ${e.k==='ex'?'ex':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}"><span>${safe([...e.short].slice(0,4).join(''))}</span></button>`
  }).join('')}</div>`
  grid.innerHTML='<div class="wg"><b>上午</b><b>午餐</b><b>下午</b></div>'+parts.map(({am,pm,selected},idx)=>{const i=idx+1;return `<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${half(am)}<button class="midpoint ${selected?'assigned':''}" aria-label="${days[i]} 午餐 ${safe(selected?.name||'調整分隔')}" data-lunch="${i}"><span>${selected?safe(selected.short):'＋'}</span></button>${half(pm)}</div></div>`}).join('')
+ grid.insertAdjacentHTML('beforeend',`<div class="wd airportColumn"><b><button data-return aria-label="週五 15 日，暫定">週五<small>15 暫定</small></button></b><div class="wcol"><div class="blockhalf"><button class="wb" data-return><span>早餐</span></button><button class="wb" data-return><span>可選購物</span></button></div><button class="midpoint" data-return aria-label="前往機場"><span>→</span></button><div class="blockhalf"><button class="wb ex" data-return><span>起飛</span></button><i class="emptydot"></i></div></div></div>`)
  for(const [id,label,k] of [['whw','美食','hw'],['wtask','景點與住宿','ex']]){
  const xs=events.filter(e=>e.i>0&&(k==='hw'?e.t==='美食':e.t!=='美食'))
  $(id).innerHTML=`<div class="blk"><div class="mono bh">${icon(k)} ${label} · ${xs.length}</div>${xs.map(e=>item(e,true)).join('')}</div>`
@@ -114,12 +115,11 @@ function edges(){
 }
 function paint(){
  collect();days.slice(1).forEach((_,i)=>paintDay(i+1));paintWeek();applyHints()
- $('range').textContent='OSAKA 2027 · '+range
- $('progress').textContent='已完成 '+events.filter(e=>e.i>0&&e.done).length+' / '+events.filter(e=>e.i>0).length+' ↗'
 }
 let home=+(store.get('swipe-home')||0)
 if(!PAGES[home])home=0
 let pg=home
+document.documentElement.style.setProperty('--trip-columns',PAGES.length)
 $('app').insertAdjacentHTML('beforeend',days.slice(1).map((d,idx)=>{const i=idx+1;return `<section class="page" id="pg${i+1}" aria-label="第${PAGES[i]}天">
  <div class="top triptitle"><span class="mono">DAY ${pad(i+1)}　/　${labels[i]} 週${dates[i]}</span><button class="pin" data-date-home>回總覽 ↗</button></div>
  <div class="railbox" data-s="a"><div class="dots"></div><div class="todo"></div></div></section>`}).join(''))
@@ -141,7 +141,7 @@ $('app').addEventListener('scroll',()=>{
  if(k!==pg){pg=k;paintBar();if(k&&k<days.length){di=k;paintWeek()}}
 })
 document.querySelectorAll('#bar [data-go]').forEach(b=>b.onclick=()=>jump(+b.dataset.go))
-$('progress').onclick=()=>{
+function openProgress(){
  modal('<h2>旅程進度</h2><div id="semv"></div>')
  setSem(0)
 }
@@ -272,6 +272,10 @@ function drawer(t){
  panel.setAttribute('aria-label',$('dcrumb').textContent)
  const y=body.scrollTop
  body.innerHTML=({settings,saved,vote:ballot,stay,food,plan,map:mapPage})[t]()+ (t==='saved'||t==='plan'?'<button class="add" data-share>分享行程 ↗</button>':'')
+ if(t==='plan'){
+  body.insertAdjacentHTML('afterbegin','<button class="add" id="progress">查看旅程進度 ↗</button>')
+  $('progress').onclick=openProgress
+ }
  if(t==='food')refreshFoods()
  body.scrollTop=y
  }else body.innerHTML=''

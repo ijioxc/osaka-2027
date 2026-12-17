@@ -664,7 +664,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 @media(max-width:360px){#bar .idx button{font-size:14px;min-width:30px}#bar #pin{width:22px}}
 
 /* The same lunch boundary runs through both views. */
-#bar .idx button.on,#bar #pin.on,#app .triptitle #progress{color:var(--hot)}
+#bar .idx button.on,#bar #pin.on{color:var(--hot)}
 #weeks i.now{background:var(--hot)}
 
 #wdays{padding-right:3px;height:clamp(258px,39dvh,350px)}
@@ -703,11 +703,8 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #weeks i{width:4px;height:4px}
 #weeks i.now{width:12px;height:4px;border-radius:4px}
 
-#app .arrival{display:flex;justify-content:space-between;align-items:center;font-size:12px;min-height:36px;border-block:1px solid var(--line);padding:4px 0}
-.arrival span,.leg time{font:11px var(--mono);color:var(--mute)}
 #pg0 #wk{gap:22px;margin-top:17px}
 #pg0 #wdays{height:clamp(250px,37dvh,340px)}
-#pg0 .triptitle{margin-top:43px}
 .flight{overflow:auto;scrollbar-width:none;min-height:0;padding:16px 0 12px}
 .flighthead{display:flex;justify-content:space-between;align-items:center;font-size:21px;font-weight:650}
 .flighthead strong{font:700 34px var(--mono);letter-spacing:-.05em}
@@ -717,3 +714,17 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 .leg p,.leg a{font-size:13px;line-height:1.55;margin:5px 0;color:var(--mute)}
 .leg a{display:inline-block;color:var(--fg);text-decoration:none;font-weight:550}
 @media(max-width:365px){#weeks{left:60%;gap:4px}#weeks i.now{width:7px}}
+.leg time{font:13px var(--mono);color:var(--mute)}
+#bar,#pg0{--pin-width:30px;--pin-gap:8px;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+#bar{gap:var(--pin-gap)}
+#bar #pin{flex:0 0 var(--pin-width)}
+#bar .idx,#pg0 #wdays{display:grid;grid-template-columns:repeat(var(--trip-columns),minmax(0,1fr));box-sizing:border-box}
+#bar .idx button,#bar .idx button:last-child{min-width:0}
+#pg0 #wk{margin-top:54px;gap:30px}
+#pg0 #wdays{padding:0;margin-right:calc(var(--pin-width) + var(--pin-gap));height:clamp(270px,39dvh,375px)}
+#pg0 #wdays .wg{width:auto;text-align:center}
+#pg0 #wdays .wd>b{padding:0}
+#pg0 .wd>b button{width:100%;text-align:center}
+#pg0 .airportColumn .blockhalf{grid-template-rows:repeat(2,minmax(0,1fr))}
+#pg0 .airportColumn .midpoint span{border:none}
+@media(max-width:360px){#bar,#pg0{--pin-width:22px;--pin-gap:5px}}
