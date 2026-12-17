@@ -24,8 +24,9 @@ const atlasGlyph={
  back:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>'
 }
 function mapPage(){
- const bar='<div class="mapSwitch"><button aria-pressed="'+!atlasTrip+'">收藏地圖</button><button aria-pressed="'+atlasTrip+'">行程與住宿</button></div>'
- return bar+(atlasTrip?itineraryMap():`
+ if(atlasTrip)return tripPage()
+ const bar='<div class="mapSwitch"><button aria-pressed="true">收藏地圖</button><button aria-pressed="false">行程與住宿</button></div>'
+ return bar+(`
  <div id="atlas">
   <div class="ahead">
   <div class="afilter"><button class="aback" aria-label="返回首頁">${atlasGlyph.back}</button>
@@ -45,7 +46,7 @@ function mapPage(){
 }
 function mountAtlas(){
  document.querySelectorAll('.mapSwitch button').forEach((b,i)=>b.onclick=()=>{atlasTrip=!!i;go('map')})
- if(atlasTrip)return
+ if(atlasTrip)return mountTrip()
  const root=$('#atlas'),box=root.querySelector('.amatches'),input=root.querySelector('input'),source=root.querySelector('select')
  const sheet=root.querySelector('.asheet'),toggle=root.querySelector('.alist'),card=root.querySelector('.acard'),reset=root.querySelector('.areset')
  const head=root.querySelector('.ahead'),wide=matchMedia('(min-width:740px)')
