@@ -27,7 +27,7 @@ const dates=days.map(d=>d.split(' ')[1]),eng=dates.map(d=>['SUN','MON','TUE','WE
 const labels=days.map(d=>d.split(' ')[0].split('/').map(pad).join('/'))
 const range=labels[1]+' – '+labels.at(-1)
 const numbers=['一','二','三','四','五','六','七','八','九','十']
-const PAGES=['總覽',...days.slice(1).map((_,i)=>numbers[i+1]||String(i+2)),'回程']
+const PAGES=Array.from({length:days.length+1},(_,i)=>numbers[i]||String(i+1))
 const today=labels.indexOf(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'}).slice(5).replace('-','/'))
 let di=Math.max(1,today),si=0,events=[]
 const SEM=['全程',...labels].map(id=>({id}))
@@ -124,7 +124,7 @@ $('app').insertAdjacentHTML('beforeend',days.slice(1).map((d,idx)=>{const i=idx+
  <div class="top triptitle"><span class="mono">DAY ${pad(i+1)}　/　${labels[i]} 週${dates[i]}</span><button class="pin" data-date-home>回總覽 ↗</button></div>
  <div class="railbox" data-s="a"><div class="dots"></div><div class="todo"></div></div></section>`}).join(''))
 $('app').append($('departure'))
-$('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}" aria-label="${i&&i<days.length?'第'+p+'天 '+days[i]:p}">${p}</button>`).join('')
+$('bar').querySelector('.idx').innerHTML=PAGES.map((p,i)=>`<button data-go="${i}" aria-label="${i===0?'一，行程總覽':i<days.length?'第'+p+'天 '+days[i]:p+'，機場行程'}">${p}</button>`).join('')
 function paintBar(){
  document.querySelectorAll('#bar [data-go]').forEach((b,i)=>{b.classList.toggle('on',i===pg);if(i===pg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
  const b=$('pin'),on=home===pg;b.textContent=on?'★':'☆';b.setAttribute('aria-label',on?'已設為主頁':'設為主頁');b.setAttribute('aria-pressed',on)

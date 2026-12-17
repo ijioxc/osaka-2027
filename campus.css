@@ -649,7 +649,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 
 #bar .idx{flex:1;display:flex;align-items:center;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
 #bar .idx button{flex:1;min-width:34px;min-height:44px;font-size:15px}
-#bar .idx button:first-child{flex:1.25;text-align:left;min-width:44px}
+
 #bar #pin{font-size:16px;width:30px;height:44px}
 .page>.triptitle{margin:36px 0 3px;min-height:30px}
 .triptitle .pin{min-height:34px}
@@ -668,7 +668,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #weeks i.now{background:var(--hot)}
 #bar .idx button.on{position:relative}
 #bar .idx button.on:after{content:"";position:absolute;bottom:6px;height:2px;width:14px;left:50%;transform:translateX(-50%);border-radius:2px;background:var(--hot)}
-#bar .idx button:first-child.on:after{left:0;transform:none;width:30px}
+
 #wdays{padding-right:3px;height:clamp(258px,39dvh,350px)}
 #wdays .wg,#wdays .wcol,.dots .daytrack{display:grid;grid-template-rows:1fr 40px 1fr}
 #wdays .wg{width:30px;font:11px var(--mono);color:var(--mute);align-items:center}
@@ -704,7 +704,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #weeks{inset:auto auto calc(max(8px,env(safe-area-inset-bottom)) + 19px) 50%;transform:translateX(0);width:auto;flex-direction:row;gap:6px}
 #weeks i{width:4px;height:4px}
 #weeks i.now{width:12px;height:4px;border-radius:4px}
-#bar .idx button:last-child{min-width:44px}
+
 #app .arrival{display:flex;justify-content:space-between;align-items:center;font-size:12px;min-height:36px;border-block:1px solid var(--line);padding:4px 0}
 .arrival span,.leg time{font:11px var(--mono);color:var(--mute)}
 #pg0 #wk{gap:22px;margin-top:17px}
@@ -718,4 +718,4 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 .leg time{margin-top:4px;font-size:13px}.optional time{color:var(--hot)}
 .leg p,.leg a{font-size:13px;line-height:1.55;margin:5px 0;color:var(--mute)}
 .leg a{display:inline-block;color:var(--fg);text-decoration:none;font-weight:550}
-@media(max-width:365px){#weeks{left:60%;gap:4px}#weeks i.now{width:7px}#bar .idx button:last-child{min-width:36px}}
+@media(max-width:365px){#weeks{left:60%;gap:4px}#weeks i.now{width:7px}}
