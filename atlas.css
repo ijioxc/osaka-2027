@@ -1,0 +1,27 @@
+#dbody:has(#atlas){display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
+.mapSwitch,.afilter,.astatus,.arow,.anav{display:flex;align-items:center;gap:10px}
+.mapSwitch{margin:4px 0 12px;gap:20px}
+.mapSwitch button,.astatus button,.arow button{background:none;border:none;padding:0;text-align:left}
+.mapSwitch button{font-size:16px;font-weight:650;color:var(--mute);padding:7px 0;border-bottom:2px solid transparent}
+.mapSwitch [aria-pressed=true]{color:var(--fg);border-color:var(--hot)}
+#atlas{flex:1;min-height:0;display:flex;flex-direction:column}
+.afilter{margin-bottom:10px}
+.afilter>*{background:var(--disc);border:1px solid var(--line);border-radius:10px;color:var(--fg);padding:8px;font:inherit;font-size:16px;height:42px}
+.afilter input{flex:1;min-width:0}
+#osakaMap{height:48%;min-height:115px;border-radius:15px;isolation:isolate;background:#dde1db;color:#171717;touch-action:none}
+#osakaMap .agroup,#osakaMap .apin:after{border:2px solid white;background:#232421;border-radius:50%;box-shadow:0 1px 5px #0004;color:white;text-align:center;font:700 14px/32px system-ui}
+#osakaMap .apin:after{content:"";display:block;margin:6px;width:16px;height:16px;background:#dc450d}
+#osakaMap .agroup:hover,#osakaMap .agroup:focus{background:#c13a07}
+#osakaMap .leaflet-popup-content{font-size:14px;margin:16px 21px 14px 16px}
+.anav{margin-top:9px;justify-content:space-between;font-size:13px}
+#osakaMap .anav a{color:#ae3408;font-weight:600}
+.astatus{justify-content:space-between;font-size:13px;border-bottom:1px solid var(--line)}
+.astatus button,.arow a{color:var(--hot);font-size:13px;white-space:nowrap;padding:12px 2px;text-decoration:none}
+.amatches{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.arow{border-bottom:1px solid var(--line)}
+.arow button{flex:1;min-width:0;padding:12px 0;font-size:15px;font-weight:650;line-height:1.4}
+.arow small{display:block;color:var(--mute);font-size:12px;font-weight:400;margin-top:3px}
+.arow.chosen button{padding-left:10px;box-shadow:inset 3px 0 var(--hot)}
+#atlas :focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
+@media(max-height:550px){#dbody:has(#atlas){overflow:auto}#atlas{min-height:380px}}
+.afilter select{width:auto;flex:0 0 108px}.afilter input{width:0}#osakaMap .leaflet-popup-content strong{overflow-wrap:anywhere}

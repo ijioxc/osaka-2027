@@ -290,6 +290,7 @@ function settings(){
  return landing+'<div class="me-sec set-sec"><div class="lbl">文字量</div>'+textSet()+'</div><div class="me-sec set-sec"><div class="lbl">外觀</div><div class="seg3">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([v,n])=>'<button data-color="'+v+'" class="'+(document.documentElement.dataset.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'
 }
 function drawer(t){
+ disposeAtlas();
  const on=t!=='home',panel=$('drawer'),body=$('dbody')
  if(mode!=='closed')setMode('closed')
  if(on){
@@ -305,6 +306,7 @@ function drawer(t){
  }
  if(t==='food')refreshFoods()
  body.scrollTop=y
+ if(t==='map')mountAtlas()
  }else body.innerHTML=''
  panel.classList.toggle('on',on);panel.setAttribute('aria-hidden',!on);$('veil').hidden=!on
  for(const id of ['tab','sq','hex'])$(id).hidden=on
@@ -323,7 +325,7 @@ $('drawer').addEventListener('click',e=>{
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open&&tab!=='home')goHome()})
 let start
-$('drawer').addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true})
+$('drawer').addEventListener('touchstart',e=>{start=e.target.closest('#atlas')?null:e.touches[0]},{passive:true})
 $('drawer').addEventListener('touchend',e=>{const end=e.changedTouches[0];if(start&&start.clientX<28&&end.clientX-start.clientX>70&&Math.abs(end.clientY-start.clientY)<45)goHome()},{passive:true})
 function detail(e){
  const x=e.x
@@ -348,3 +350,5 @@ if(home){$('app').scrollLeft=home*$('app').clientWidth;}
 return {paint,drawer}
 })()
 receive()
+
+if(location.hash==="#map")go("map")
