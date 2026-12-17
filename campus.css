@@ -188,8 +188,8 @@ h1{font-size:22px;font-weight:600;line-height:1.25;margin:4px 0 0;text-wrap:bala
 #wdays[data-s="b"] .wcol .ic.bdg{width:7px!important;height:7px!important;border:1.2px solid currentColor!important;box-shadow:none;top:auto;right:8px;bottom:8px;translate:none;opacity:.9}
 #wdays[data-s="b"] .wcol .ic.bdg.done{opacity:.45}
 /* 直條有作業圈時，課名靠上排，留出最後一節給圈 */
-#wdays[data-s="a"] .wb.has{align-items:flex-start;padding-top:5px}
-#wdays[data-s="a"] .wb.has span{letter-spacing:0}
+:is(#wdays,.singlegrid)[data-s="a"] .wb.has{align-items:flex-start;padding-top:5px}
+:is(#wdays,.singlegrid)[data-s="a"] .wb.has span{letter-spacing:0}
 .wb{overflow:visible!important}
 /* 點清單的一項：同一門課留著，其他課淡掉 */
 #wdays.fx [data-cn]:not(.lk){opacity:.25}
@@ -206,8 +206,8 @@ h1{font-size:22px;font-weight:600;line-height:1.25;margin:4px 0 0;text-wrap:bala
 .wb small{display:block;font:10px/1.2 var(--sans);font-weight:400;opacity:.75}
 
 /* A 直條：一門課一根圓角直條，課名由上往下寫在條裡 */
-#wdays[data-s="a"] .wb{left:50%;width:28px;margin-left:-14px;border-radius:14px;display:flex;align-items:center;justify-content:center}
-#wdays[data-s="a"] .wb span{writing-mode:vertical-rl;text-orientation:upright;font:600 12px/1 var(--sans);letter-spacing:2px}
+:is(#wdays,.singlegrid)[data-s="a"] .wb{left:50%;width:28px;margin-left:-14px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+:is(#wdays,.singlegrid)[data-s="a"] .wb span{writing-mode:vertical-rl;text-orientation:upright;font:600 12px/1 var(--sans);letter-spacing:2px}
 
 /* B 格子：最一般的課表，每節一條細格線，課是圓角方塊，名字橫寫、底下教室 */
 #wdays[data-s="b"] .wcol{background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 28px);border-left:1px solid var(--line)}
@@ -559,7 +559,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #app .daytools button{min-height:38px}
 #wdays{height:clamp(220px,37dvh,326px)}.wcol{height:calc(100% - 38px)}
 .wd button small{display:block;margin-top:3px}.emptydot{position:absolute;width:4px;height:4px;background:var(--rail);border-radius:50%;left:50%;translate:-50% -50%}
-#wdays[data-s=a] .wb span{writing-mode:vertical-rl;letter-spacing:0;line-height:1.1;white-space:nowrap}
+:is(#wdays,.singlegrid)[data-s=a] .wb span{writing-mode:vertical-rl;letter-spacing:0;line-height:1.1;white-space:nowrap}
 #app .mev{padding-left:8px;border-left:1px solid var(--line);text-align:left}
 #evs{grid-template-rows:auto;align-content:start}
 #cal{grid-template-columns:repeat(7,minmax(0,40px))}
@@ -609,8 +609,8 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #app .stop b,#app .stop small{text-overflow:ellipsis}
 .dots .daytrack{position:relative;height:100%}
 #wdays{overflow-y:auto;scrollbar-width:none}
-#wdays .wg,#wdays .wcol{min-height:var(--slots,0)}
-#wdays[data-s=a] .wb span{overflow:hidden;max-height:98%}
+:is(#wdays,.singlegrid) .wg,:is(#wdays,.singlegrid) .wcol{min-height:var(--slots,0)}
+:is(#wdays,.singlegrid)[data-s=a] .wb span{overflow:hidden;max-height:98%}
 #wdays .wd>b{flex:none}
 #app .wcol .wb.done{opacity:.55}
 #app .wb.ex{color:var(--bg)}
@@ -624,7 +624,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #semv .cg:last-child .rows button{white-space:nowrap;overflow:hidden}
 #semv .cg:last-child .rows span{display:none}
 #app .daytools{row-gap:4px;flex-wrap:wrap}
-#wdays[data-s=a] .wb span{letter-spacing:1px}
+:is(#wdays,.singlegrid)[data-s=a] .wb span{letter-spacing:1px}
 #dt .it{padding-block:12px}
 #dbody .form,.dialog .form{min-width:0}
 #drawer .map-frame{box-sizing:border-box}
@@ -668,14 +668,14 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #weeks i.now{background:var(--hot)}
 
 #wdays{padding-right:3px;height:clamp(258px,39dvh,350px)}
-#wdays .wg,#wdays .wcol,.dots .daytrack{display:grid;grid-template-rows:1fr 40px 1fr}
+:is(#wdays,.singlegrid) .wg,:is(#wdays,.singlegrid) .wcol,.dots .daytrack{display:grid;grid-template-rows:1fr 40px 1fr}
 #wdays .wg{width:30px;font:11px var(--mono);color:var(--mute);align-items:center}
 #wdays .wg b{font-weight:500}
 #wdays .wg b:nth-child(2){color:var(--hot);font-weight:700}
-#wdays .blockhalf{display:grid;grid-auto-rows:1fr;place-items:center;gap:5px;min-height:0}
-#wdays .blockhalf .emptydot{position:static;translate:none}
-#app #wdays .blockhalf .wb{position:static;height:100%;margin:0;min-height:0}
-#app #wdays .blockhalf .wb span{font-size:11px;letter-spacing:0}
+:is(#wdays,.singlegrid) .blockhalf{display:grid;grid-auto-rows:1fr;place-items:center;gap:5px;min-height:0}
+:is(#wdays,.singlegrid) .blockhalf .emptydot{position:static;translate:none}
+#app :is(#wdays,.singlegrid) .blockhalf .wb{position:static;height:100%;margin:0;min-height:0}
+#app :is(#wdays,.singlegrid) .blockhalf .wb span{font-size:11px;letter-spacing:0}
 #app .midpoint,#app .lunchline{display:flex;align-items:center;justify-content:center;color:var(--hot);position:relative;font:600 12px var(--sans);min-width:0}
 .midpoint:before,.midpoint:after,.lunchline:after{content:"";flex:1;height:1px;background:var(--hot);opacity:.65}
 .midpoint span{border:1px solid var(--hot);border-radius:20px;width:18px;height:18px;display:grid;place-items:center;font:14px/1 var(--mono)}
@@ -730,7 +730,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 @media(max-width:360px){#bar,#pg0{--pin-width:22px;--pin-gap:5px}}
 #pg0 #wdays{height:clamp(368px,47dvh,460px)}
 #pg0 #wk{gap:20px}
-#wdays .wg,#wdays .wcol{grid-template-rows:var(--dayRows) 40px var(--dayRows) 40px var(--nightRows)}
+:is(#wdays,.singlegrid) .wg,:is(#wdays,.singlegrid) .wcol{grid-template-rows:var(--dayRows) 40px var(--dayRows) 40px var(--nightRows)}
 #wdays .wg b:nth-child(4){font-weight:700;color:var(--hot)}
 #app .nightSlot,#app .nightAdd{font-size:13px;color:var(--mute)}
 #app .nightSlot{font-size:17px;align-self:stretch}
@@ -738,7 +738,7 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #app .dots .daytrack{grid-template-rows:var(--am) 40px var(--pm) 40px var(--night);min-height:calc(var(--count)*52px + 80px)}
 #app .dots{height:clamp(295px,46dvh,450px)}
 #app .todo{margin-top:16px}
-@media(max-height:740px){#pg0 #wdays{height:335px}#pg0 #wk{gap:12px}#wdays .wg,#wdays .wcol{min-height:calc(var(--slots) - 36px)}}
+@media(max-height:740px){#pg0 #wdays{height:335px}#pg0 #wk{gap:12px}:is(#wdays,.singlegrid) .wg,:is(#wdays,.singlegrid) .wcol{min-height:calc(var(--slots) - 36px)}}
 #app .page>.triptitle{margin-top:46px;min-height:30px;justify-content:center}
 #app .triptitle .mono{font:500 13px var(--sans);letter-spacing:.04em}
 #app .half{padding-left:54px}
@@ -757,3 +757,29 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #app .lunchline b{font-weight:500}
 #app .daytrack .lunchline span{font-size:12px}
 @media(max-height:720px){#app .dots{height:40dvh}#app .todo{margin-top:10px}#app .toolbar button{min-height:40px}}
+
+/* A single slice of the weekly timetable with aligned details. */
+.singlegrid{flex:1;min-height:0;overflow:auto;scrollbar-width:none;margin:10px 0 12px}
+.daycolumn{display:grid;grid-template-columns:44px 62px minmax(0,1fr);height:min(100%,560px)}
+.singlegrid .daycolumn :is(.wg,.wcol,.columnNotes){height:100%;min-height:0;width:auto;margin:0;display:grid;grid-template-rows:var(--dayRows) 44px var(--dayRows) 44px var(--nightRows)}
+.singlegrid .wg b{font:11px var(--mono);align-self:center;color:var(--mute)}
+.singlegrid .wg b:nth-child(even){color:var(--hot)}
+#app .singlegrid .wb{background:var(--hub);color:var(--fg)}
+#app .singlegrid .wb.ex{background:var(--fg);color:var(--bg)}
+.singlegrid .slotNotes{display:grid;grid-auto-rows:minmax(0,1fr);gap:5px}
+#app .slotNote,#app .nightNote{display:grid;align-content:center;padding-left:12px;text-align:left;min-width:0}
+.slotNote b{font-size:15px;font-weight:550;line-height:1.3}
+.slotNote small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.slotNote b,.slotNote small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mealNote{display:flex;align-items:center;min-width:0;color:var(--hot);font-size:12px;gap:10px}
+.mealNote:before{content:'';flex:1;border-top:1px solid var(--hot);opacity:.65}
+#app .mealNote button{height:44px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mealNote button:last-child{flex:none}
+#app .nightNote{font-size:13px;color:var(--mute)}
+.flight .leg{grid-template-columns:44px 1fr;align-items:start}
+.legbar{display:grid;place-items:center;writing-mode:vertical-rl;background:var(--hub);border-radius:14px;width:28px;height:58px;font:600 11px var(--sans);justify-self:center}
+.flight .leg time{display:block;margin:0 0 4px;font-size:11px}
+@media(max-width:360px){.daycolumn{grid-template-columns:32px 52px minmax(0,1fr)}}
+.toast{bottom:calc(152px + env(safe-area-inset-bottom))}
+.singlegrid .mealNote:before{height:1px;border:0;background:var(--hot)}
+#app .singlegrid .midpoint{height:44px;align-self:center}
