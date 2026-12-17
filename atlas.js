@@ -13,11 +13,12 @@ function atlasIcon(k){
 function placeKind(t){
  if(/咖啡|甜點|甜甜圈|麵包/.test(t))return '咖啡廳'
  if(t==='古著')return t
- if(/神社|商店街|逛街|市場/.test(t))return '景點'
+ if(/神社|商店街|逛街|市場|花街/.test(t))return '景點'
  if(/酒吧|居酒屋|日本酒|娛樂/.test(t))return '酒吧'
- if(/商店|商家|服飾|鞋店|帽子|飾品|電器|香氛|二手書|雜貨|肉舖/.test(t))return '購物'
+ if(/商店|商家|服飾|鞋店|帽子|飾品|電器|香氛|二手書|雜貨|肉舖|圖釘/.test(t))return '購物'
  return '美食'
 }
+const placeUrl=p=>'https://www.google.com/maps?'+(p.cid?'cid='+p.cid:'q='+p.lat+','+p.lng)
 let atlasTrip=false, disposeAtlas=()=>{}
 function mapPage(){
  const bar='<div class="mapSwitch"><button aria-pressed="'+!atlasTrip+'">收藏地圖</button><button aria-pressed="'+atlasTrip+'">行程與住宿</button></div>'
@@ -68,7 +69,7 @@ function mountAtlas(){
   list()
  }
  function show(p){
-  const url='https://www.google.com/maps?cid='+p.cid
+  const url=placeUrl(p)
   const nav='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address)+'&destination='+p.lat+','+p.lng+'&travelmode=transit'
   L.popup({maxWidth:230,minWidth:175,autoPanPaddingTopLeft:[14,145],autoPanPaddingBottomRight:[14,85],offset:[0,-15]})
    .setLatLng([p.lat,p.lng]).setContent('<strong>'+safe(p.name)+'</strong><br>'+safe(p.area+' · '+p.type)+'<div class="anav"><a target="_blank" rel="noopener" href="'+url+'">Google Maps ↗</a><a target="_blank" rel="noopener" href="'+nav+'">從住宿出發</a></div>').openOn(map)
@@ -78,7 +79,7 @@ function mountAtlas(){
   const visible=filtered.filter(p=>!bounds||bounds.contains([p.lat,p.lng]))
   if(active&&visible.includes(active))visible.unshift(...visible.splice(visible.indexOf(active),1))
   count.textContent=(failed?'底圖載入失敗 · ':'')+(map?'範圍內 ':'收藏 ')+visible.length+' / '+filtered.length
-  box.innerHTML=visible.map(p=>`<div class="arow ${active===p?'chosen':''}">${atlasIcon(p.kind)}<button data-point="${p.i}"><span>${safe(p.name)}</span><small>${safe(p.area)} · ${safe(p.type)} · ${p.list}</small></button><a target="_blank" rel="noopener" aria-label="在 Google Maps 開啟 ${safe(p.name)}" href="https://www.google.com/maps?cid=${p.cid}">地圖 ↗</a></div>`).join('')||'<p>'+(filtered.length?'這個範圍沒有收藏，請縮小地圖或顯示全部。':'沒有符合的收藏，請換個關鍵字。')+'</p>'
+  box.innerHTML=visible.map(p=>`<div class="arow ${active===p?'chosen':''}">${atlasIcon(p.kind)}<button data-point="${p.i}"><span>${safe(p.name)}</span><small>${safe(p.area)} · ${safe(p.type)} · ${p.list}</small></button><a target="_blank" rel="noopener" aria-label="在 Google Maps 開啟 ${safe(p.name)}" href="${placeUrl(p)}">地圖 ↗</a></div>`).join('')||'<p>'+(filtered.length?'這個範圍沒有收藏，請縮小地圖或顯示全部。':'沒有符合的收藏，請換個關鍵字。')+'</p>'
   box.scrollTop=0
   if(!visible.length)expand(true)
  }
