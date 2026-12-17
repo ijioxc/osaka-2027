@@ -8,7 +8,7 @@
 .afilter{margin-bottom:10px}
 .afilter>*{background:var(--disc);border:1px solid var(--line);border-radius:10px;color:var(--fg);padding:8px;font:inherit;font-size:16px;height:42px}
 .afilter input{flex:1;min-width:0}
-#osakaMap{height:48%;min-height:115px;border-radius:15px;isolation:isolate;background:#dde1db;color:#171717;touch-action:none}
+#osakaMap{height:48%;min-height:115px;border-radius:15px;isolation:isolate;background:#f2f3f2;color:#171717;touch-action:none}
 #osakaMap .agroup,#osakaMap .apin:after{border:2px solid white;background:#232421;border-radius:50%;box-shadow:0 1px 5px #0004;color:white;text-align:center;font:700 14px/32px system-ui}
 #osakaMap .apin:after{content:"";display:block;margin:6px;width:16px;height:16px;background:#dc450d}
 #osakaMap .agroup:hover,#osakaMap .agroup:focus{background:#c13a07}
@@ -30,7 +30,6 @@
 #drawer:has(#atlas),#dbody:has(#atlas),#atlas,#osakaMap{position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;border-radius:0;max-width:none}
 #drawer:has(#atlas){clip-path:none;touch-action:auto}
 #atlas{--edge:max(12px,env(safe-area-inset-left));--base:calc(25px + env(safe-area-inset-bottom));--shadow:0 2px 12px #17282f28;--paper:#fff;color:#202928}
-#osakaMap .leaflet-tile-pane{filter:saturate(.42) brightness(1.04)}
 #osakaMap .leaflet-bottom.leaflet-right .leaflet-control-zoom{margin-bottom:calc(74px + env(safe-area-inset-bottom));border:0;border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}
 #osakaMap .leaflet-control-attribution{position:absolute;bottom:0;right:0;white-space:nowrap}
 .ahead,.asheet,#dbody:has(#atlas) .mapSwitch{position:absolute;z-index:2;left:var(--edge,12px);width:min(460px,calc(100% - 24px))}
@@ -72,4 +71,3 @@
 #dbody #atlas .areset{color:#a9380a}
 #atlas .afilter input::placeholder{color:#656e70}
 #atlas .afilter{color-scheme:light}
-#osakaMap .leaflet-tile-pane{filter:saturate(.32) brightness(1.05) contrast(.91)}
