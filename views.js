@@ -47,27 +47,49 @@ const eventKey=e=>'data-event="'+safe(e.key)+'"'
 function item(e,w=false){
  return `<button class="it nd ${e.i===di?'td':''} ${e.done?'checked':''}" ${eventKey(e)}>${w?'':icon(e.k)}<div><b>${w?'<span class="wk">'+eng[e.i]+'</span>':''}${safe(e.name)}</b><div class="s" data-lv="3">${safe(e.info)}</div></div></button>`
 }
+// Lunch is a display preference. The saved trip order stays intact.
+function periods(i){
+ const list=byDay(i),choice=store.get('midday-'+days[i])
+ const selected=list.find(e=>e.x.id===choice&&e.t==='美食'&&!list.slice(0,e.j).some(x=>x.x===HOTEL&&x.info))
+ const boundary=choice?.startsWith('after:')?list.findIndex(e=>e.x.id===choice.slice(6)):-1
+ let cut=selected?list.indexOf(selected):boundary>=0?boundary+1:choice==='first'?0:Math.floor(list.length/2)
+ const fixed=list.findIndex(e=>e.x===HOTEL&&e.info)
+ if(fixed>=0&&!selected)cut=Math.min(cut,fixed)
+ return {list,selected,am:list.slice(0,cut),pm:list.slice(cut+(selected?1:0))}
+}
+function editLunch(i){
+ const {list,selected,am}=periods(i)
+ const restaurants=list.filter(e=>e.t==='美食'&&(!list.slice(0,e.j).some(x=>x.x===HOTEL&&x.info)))
+ const option=(value,label,on)=>`<option value="${safe(value)}" ${on?'selected':''}>${safe(label)}</option>`
+ const fixed=list.findIndex(e=>e.x===HOTEL&&e.info)
+ modal(`<h2>${labels[i]} 午餐</h2><div class="form"><label>午餐安排<select id="midday">
+ ${restaurants.map(e=>option(e.x.id,e.name,e===selected)).join('')}
+ ${option('first','第一站之前',!selected&&!am.length)}
+ ${list.slice(0,fixed<0?list.length:fixed).map((e,k)=>option('after:'+e.x.id,e.name+' 之後',!selected&&am.length===k+1)).join('')}
+ </select></label><p class="s">可把已排的餐廳標為午餐，或只調整分隔線。分時設定會存在這台裝置。</p><button id="saveLunch" class="smallbtn">儲存</button></div>`)
+ $('saveLunch').onclick=()=>{store.set('midday-'+days[i],$('midday').value);$('modal').close();paint()}
+}
 function paintDay(di){
  const page=$('pg'+(di+1)),dots=page.querySelector('.dots'),todo=page.querySelector('.todo')
- const a=byDay(di),n=Math.max(9,a.length+2),slot=1
- dots.innerHTML=Array.from({length:n},(_,l)=>'<i class="dot e" style="top:'+((l+.5)*100/n)+'%"></i>').join('')+Array.from({length:n},(_,j)=>{
-  const e=a[j-slot],y=(Math.floor(j*n/(a.length+1))+.5)*100/n
-  if(!e)return ''
-  return `<button class="stop ${e.done?'checked':''}" style="top:${y}%" ${eventKey(e)}><span class="tick">${e.x===HOTEL?e.info:pad(e.j+1)}</span><i class="db ${e.k==='ex'?'ex':''}"></i><b>${safe(e.x===HOTEL?e.name+' · Namba South':e.name)}</b><small class="s" data-lv="3">${safe(e.x.area)} · ${safe(e.x.type)}</small></button>`
- }).join('')||''
- dots.innerHTML='<div class="daytrack" style="min-height:'+((a.length+1)*52)+'px">'+dots.innerHTML+'</div>'
+ const {list:a,am,pm,selected}=periods(di)
+ const half=(name,items)=>`<div class="half"><span class="periodname">${name}</span>${items.map(e=>`<button class="stop ${e.done?'checked':''}" ${eventKey(e)}><span class="tick">${e.x===HOTEL?e.info:pad(e.j+1)}</span><i class="db ${e.k==='ex'?'ex':''}"></i><b>${safe(e.x===HOTEL?e.name+' · Namba South':e.name)}</b><small class="s" data-lv="3">${safe(e.x.area)} · ${safe(e.x.type)}</small></button>`).join('')||'<span class="free">未安排</span>'}</div>`
+ dots.innerHTML=`<div class="daytrack" style="--count:${Math.max(1,am.length)+Math.max(1,pm.length)};--am:${Math.max(1,am.length)}fr;--pm:${Math.max(1,pm.length)}fr">${half('上午',am)}<button class="lunchline" data-lunch="${di}"><span>午餐</span><b>${selected?safe(selected.name):'調整分隔'}</b> ↗</button>${half('下午',pm)}</div>`
  todo.innerHTML=[['景點與住宿',a.filter(e=>e.t!=='美食')],['美食',a.filter(e=>e.t==='美食')]].map(([label,xs])=>`<div class="blk"><div class="mono">${label} · ${xs.length}</div>${xs.map(e=>item(e)).join('')||'<button class="it s" data-go="plan">＋ 安排行程</button>'}</div>`).join('')+
  '<div class="daytools"><button data-add="'+di+'">＋ 新增</button><button data-go="plan">編輯行程</button><button data-go="map">地圖</button><button data-share>分享行程 ↗</button></div>'
 }
 function jump(i){$('app').scrollTo({top:i*$('app').clientHeight,behavior:RM.matches?'instant':'smooth'})}
 function paintWeek(){
- const n=Math.max(4,...days.map((_,i)=>byDay(i).length)),h=100/n
- $('wdays').dataset.s='a';$('wdays').style.setProperty('--slots',n*38+'px')
- $('wdays').innerHTML='<div class="wg">'+Array.from({length:n},(_,j)=>`<span style="top:${(j+.5)*h}%">${j+1}</span>`).join('')+'</div>'+days.map((d,i)=>`<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${Array.from({length:n},(_,j)=>{
-  const e=byDay(i)[j]
-  if(!e)return `<i class="emptydot" style="top:${(j+.5)*h}%"></i>`
-  return `<button class="wb ${e.k==='ex'?'ex':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}" style="top:calc(${j*h}% + 3px);height:calc(${h}% - 6px)"><span>${safe([...e.short].slice(0,Math.max(1,Math.floor(17/n))).join(''))}</span></button>`
- }).join('')}</div></div>`).join('')
+ const parts=days.map((_,i)=>periods(i))
+ const size=Math.max(2,...parts.flatMap(p=>[p.am.length,p.pm.length]))
+ const grid=$('wdays')
+ grid.dataset.s='a'
+ grid.style.setProperty('--slots',size*2*50+40+'px')
+ const half=arr=>`<div class="blockhalf">${Array.from({length:size},(_,j)=>{
+  const e=arr[j]
+  if(!e)return '<i class="emptydot"></i>'
+  return `<button class="wb ${e.k==='ex'?'ex':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}"><span>${safe([...e.short].slice(0,4).join(''))}</span></button>`
+ }).join('')}</div>`
+ grid.innerHTML='<div class="wg"><b>上午</b><b>午餐</b><b>下午</b></div>'+parts.map(({am,pm,selected},i)=>`<div class="wd ${i===di?'today':''}"><b><button data-date="${i}">週${dates[i]}<small>${labels[i].split('/')[1]}</small></button></b><div class="wcol">${half(am)}<button class="midpoint ${selected?'assigned':''}" aria-label="${days[i]} 午餐 ${safe(selected?.name||'調整分隔')}" data-lunch="${i}"><span>${selected?safe(selected.short):'＋'}</span></button>${half(pm)}</div></div>`).join('')
  for(const [id,label,k] of [['whw','美食','hw'],['wtask','景點與住宿','ex']]){
  const xs=events.filter(e=>k==='hw'?e.t==='美食':e.t!=='美食')
  $(id).innerHTML=`<div class="blk"><div class="mono bh">${icon(k)} ${label} · ${xs.length}</div>${xs.map(e=>item(e,true)).join('')}</div>`
@@ -272,6 +294,7 @@ function detail(e){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
+ if(b.dataset.lunch!=null)editLunch(+b.dataset.lunch)
  if(b.dataset.event){const x=events.find(x=>x.key===b.dataset.event);if(x)detail(x)}
  if(b.dataset.date!=null)jump(+b.dataset.date+1)
  if(b.hasAttribute('data-date-home'))jump(0)

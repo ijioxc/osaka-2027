@@ -662,3 +662,39 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #app .wd>b button small{font-size:11px}
 #app .wd>b button{padding-bottom:4px}
 @media(max-width:360px){#bar .idx button{font-size:14px;min-width:30px}#bar #pin{width:22px}}
+
+/* The same lunch boundary runs through both views. */
+#bar .idx button.on,#bar #pin.on,#app .triptitle #progress{color:var(--hot)}
+#weeks i.now{background:var(--hot)}
+#bar .idx button.on{position:relative}
+#bar .idx button.on:after{content:"";position:absolute;bottom:6px;height:2px;width:14px;left:50%;transform:translateX(-50%);border-radius:2px;background:var(--hot)}
+#bar .idx button:first-child.on:after{left:0;transform:none;width:30px}
+#wdays{padding-right:3px;height:clamp(258px,39dvh,350px)}
+#wdays .wg,#wdays .wcol,.dots .daytrack{display:grid;grid-template-rows:1fr 40px 1fr}
+#wdays .wg{width:30px;font:11px var(--mono);color:var(--mute);align-items:center}
+#wdays .wg b{font-weight:500}
+#wdays .wg b:nth-child(2){color:var(--hot);font-weight:700}
+#wdays .blockhalf{display:grid;grid-auto-rows:1fr;place-items:center;gap:5px;min-height:0}
+#wdays .blockhalf .emptydot{position:static;translate:none}
+#app #wdays .blockhalf .wb{position:static;height:100%;margin:0;min-height:0}
+#app #wdays .blockhalf .wb span{font-size:11px;letter-spacing:0}
+#app .midpoint,#app .lunchline{display:flex;align-items:center;justify-content:center;color:var(--hot);position:relative;font:600 12px var(--sans);min-width:0}
+.midpoint:before,.midpoint:after,.lunchline:after{content:"";flex:1;height:1px;background:var(--hot);opacity:.65}
+.midpoint span{border:1px solid var(--hot);border-radius:20px;width:18px;height:18px;display:grid;place-items:center;font:14px/1 var(--mono)}
+.midpoint.assigned span{width:auto;max-width:100%;height:24px;padding:0 3px;display:block;font:600 10px/24px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--hot);color:var(--bg)}
+#app .dots{height:clamp(268px,40dvh,400px)}
+.dots .daytrack{min-height:calc(var(--count)*112px + 40px)}
+.half{display:grid;align-content:space-evenly;position:relative;padding-left:32px}
+#app .half .stop{position:relative;transform:none;min-height:48px;padding-left:64px;--x:45px}
+.periodname{position:absolute;left:0;top:50%;transform:translateY(-50%);font:11px var(--mono);color:var(--mute)}
+.free{font-size:13px;color:var(--mute);padding-left:64px}
+#app .lunchline{gap:10px;text-align:left}
+.lunchline span{background:var(--hot);color:white;border-radius:18px;padding:4px 11px;white-space:nowrap}
+.lunchline b{max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .todo{margin-top:24px}
+#modal #saveLunch{color:var(--hot);font-weight:650}
+#app .dots .daytrack{grid-template-rows:var(--am) 40px var(--pm);min-height:calc(var(--count)*52px + 40px)}
+#app .midpoint span{line-height:18px}
+#app .midpoint.assigned span{line-height:24px}
+#app .half .stop{--x:48px}
+#app .half .tick{right:calc(100% - 33px)}
