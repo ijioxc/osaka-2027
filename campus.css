@@ -698,3 +698,24 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #app .midpoint.assigned span{line-height:24px}
 #app .half .stop{--x:48px}
 #app .half .tick{right:calc(100% - 33px)}
+/* One horizontal snap per trip day. Vertical gestures stay with the lists. */
+#app{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;max-width:520px;margin:auto}
+#app>.page{flex:0 0 100%;min-width:0;margin:0}
+#weeks{inset:auto auto calc(max(8px,env(safe-area-inset-bottom)) + 19px) 50%;transform:translateX(0);width:auto;flex-direction:row;gap:6px}
+#weeks i{width:4px;height:4px}
+#weeks i.now{width:12px;height:4px;border-radius:4px}
+#bar .idx button:last-child{min-width:44px}
+#app .arrival{display:flex;justify-content:space-between;align-items:center;font-size:12px;min-height:36px;border-block:1px solid var(--line);padding:4px 0}
+.arrival span,.leg time{font:11px var(--mono);color:var(--mute)}
+#pg0 #wk{gap:22px;margin-top:17px}
+#pg0 #wdays{height:clamp(250px,37dvh,340px)}
+#pg0 .triptitle{margin-top:43px}
+.flight{overflow:auto;scrollbar-width:none;min-height:0;padding:16px 0 12px}
+.flighthead{display:flex;justify-content:space-between;align-items:center;font-size:21px;font-weight:650}
+.flighthead strong{font:700 34px var(--mono);letter-spacing:-.05em}
+.flight>.s{margin:3px 0 20px}
+.leg{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:15px 0;border-top:1px solid var(--line)}
+.leg time{margin-top:4px;font-size:13px}.optional time{color:var(--hot)}
+.leg p,.leg a{font-size:13px;line-height:1.55;margin:5px 0;color:var(--mute)}
+.leg a{display:inline-block;color:var(--fg);text-decoration:none;font-weight:550}
+@media(max-width:365px){#weeks{left:60%;gap:4px}#weeks i.now{width:7px}#bar .idx button:last-child{min-width:36px}}
