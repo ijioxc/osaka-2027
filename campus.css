@@ -788,3 +788,11 @@ html{scroll-padding:0}body{margin:0}button{cursor:pointer}
 #bar #pin{display:grid;place-items:center;color:var(--fg);position:relative}
 #bar #pin:before{content:"";position:absolute;inset:0 -7px}
 #dbody #landing{box-sizing:border-box;margin-top:8px}
+.dfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;font-size:13px}
+.dfields input{margin-top:6px;box-sizing:border-box}
+.taste{display:inline-flex;gap:4px}
+#dbody .taste button{padding:5px 10px;min-height:44px;font-size:13px}
+#dbody .taste button[aria-pressed=true]{background:var(--fg);color:var(--disc);text-decoration:none}
+.proposal{border-top:1px solid var(--line);padding:16px 0;margin-top:10px}
+.proposal b{float:right;font:14px var(--mono)}
+.proposal button{margin-top:6px}

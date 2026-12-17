@@ -2,8 +2,8 @@
 const HOTEL={id:'hotel',name:'Hotel Vievle Namba South',area:'新世界・天王寺',type:'住宿',address:'大阪市浪速区恵美須西1-4-27',desc:'1/9 約 22:00 抵達大阪 · 4 人，50㎡ 1LDK',link:'https://www.google.com/maps/search/?api=1&query=Hotel+Vievle+Namba+South+Osaka'};
 const raw=[
 ['chiyo','大阪とんかつ（原千代松）','難波・道頓堀','炸物',1350,2500,1.5,'3.9 地圖','舊紀錄 35–90 分以上','豬排丼 · 並 ¥1,350／5 cm 上 ¥1,850／特上 ¥2,500','大阪市中央区千日前1-1-10','https://maps.app.goo.gl/QH2Hgt7pXsstrjvz9','https://osakatonkatsu.com/shop/dotonbori-honten/'],
-['dekasan','Dekasan sandwich','難波・道頓堀','三明治',2000,3000,2,'4.1 地圖','時間待查，小店宜早到','橫膈膜牛排三明治，價格估算','大阪市中央区瓦屋町3-5-17','https://www.instagram.com/share/EWhRSf0VN','https://dekasanosaka.my.canva.site/'],
-['melt','Melt Chocolate','心齋橋','甜點',850,850,2.8,'3.9 地圖','舊紀錄尖峰約 60 分','現刨濃郁熱巧克力','大阪市中央区南船場4-7-22','https://www.instagram.com/share/Bm2eovXNZR','https://tabelog.com/osaka/A2701/A270201/27130684/'],
+['dekasan','Dekasan sandwich','難波・道頓堀','三明治',1000,1000,2,'4.1 地圖','時間待查，小店宜早到','橫膈膜牛排三明治 · 食記價，現價待確認','大阪市中央区瓦屋町3-5-17','https://www.instagram.com/share/EWhRSf0VN','https://dekasanosaka.my.canva.site/'],
+['melt','Melt Chocolate','心齋橋','甜點',850,900,2.8,'3.9 地圖','舊紀錄尖峰約 60 分','巧克力飲 · 熱 ¥850／冰 ¥900','大阪市中央区南船場4-7-22','https://www.instagram.com/share/Bm2eovXNZR','https://tabelog.com/osaka/A2701/A270201/27130684/'],
 ['lamp','Grill Lamp-tei','天滿・谷町','定食',900,1650,5.5,'4.2 原清單','時間待查','日式洋食 · 招牌 A 套餐有炸豬菲力','大阪市北区天神橋4-6-15','https://www.instagram.com/share/EvJ5U6Vm8','https://www.ron-corp.com/lamptei'],
 ['getsu','月盗','天滿・谷町','定食',1000,1000,3.5,'3.48 食べログ','時間待查，午餐售完即止','玉子燒與牛肉定食','大阪市中央区徳井町1-4-10','https://www.instagram.com/share/EvJ5U6Vm8','https://tabelog.com/osaka/A2701/A270104/27144373/dtlmenu/lunch/'],
 ];
@@ -47,7 +47,7 @@ const srcURL=s=>{try{let u=new URL(s);return ['http:','https:'].includes(u.proto
 function toast(s){let t=$('#toast');t.textContent=s;t.classList.remove('off');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.add('off'),1800)}
 function go(t){tab=t;q='';category='全部';area='全部';showFav=false;render();$('#dbody').scrollTop=0}
 function toggleFav(id){const i=data.favorites.indexOf(id);if(i>=0)data.favorites.splice(i,1);else data.favorites.push(id);persist();render();toast(i>=0?'已移除收藏':'已收藏')}
-function foodCard(x){return '<article class="food-card"><div class="food-top"><span class="category"><i class="dot"></i>'+safe(x.type)+'</span><button class="fav '+(data.favorites.includes(x.id)?'on':'')+'" aria-label="收藏 '+safe(x.name)+'" data-action="fav" data-id="'+safe(x.id)+'">'+(data.favorites.includes(x.id)?'♥':'♡')+'</button></div><div><h3>'+safe(x.name)+'</h3><div class="subtitle">'+safe(x.desc)+'</div></div><div class="price">'+price(x)+'</div><div class="meta"><span class="rating">'+(x.rating==='待查'?'評價待查':'★ '+safe(x.rating)+'（舊紀錄）')+'</span><br>'+safe(x.area)+' · '+(x.dist!=null?'約 '+x.dist+' km':'距離待查')+' · '+travel(x)+'<br>候位：'+safe(x.wait||'待查')+'</div>'+links(x)+'<div class="cardActions">'+voteButton(x)+'<button data-action="detail" data-id="'+safe(x.id)+'">詳情</button><button data-action="addplan" data-id="'+safe(x.id)+'">＋行程</button></div></article>'}
+function foodCard(x){return '<article class="food-card"><div class="food-top"><span class="category"><i class="dot"></i>'+safe(x.type)+'</span><button class="fav '+(data.favorites.includes(x.id)?'on':'')+'" aria-label="收藏 '+safe(x.name)+'" data-action="fav" data-id="'+safe(x.id)+'">'+(data.favorites.includes(x.id)?'♥':'♡')+'</button></div><div><h3>'+safe(x.name)+'</h3><div class="subtitle">'+safe(x.desc)+'</div></div><div class="price">'+price(x)+'</div><div class="meta"><span class="rating">'+(x.rating==='待查'?'評價待查':'★ '+safe(x.rating)+'（舊紀錄）')+'</span><br>'+safe(x.area)+' · '+(x.dist!=null?'約 '+x.dist+' km':'距離待查')+' · '+travel(x)+'<br>候位：'+safe(x.wait||'待查')+'</div>'+reviewNote(x)+links(x)+'<div class="cardActions">'+voteButton(x)+'<button data-action="detail" data-id="'+safe(x.id)+'">詳情</button><button data-action="addplan" data-id="'+safe(x.id)+'">＋行程</button></div></article>'}
 function section(title,more=''){return '<div class="sectionTitle"><h2>'+title+'</h2>'+more+'</div>'}
 function hotelHTML(){return '<div class="panel hotel"><div class="hotel-mark">⌂</div><div class="grow"><h3>'+HOTEL.name+'</h3><p>'+HOTEL.desc+'</p><p>'+HOTEL.address+'</p></div><a class="smallbtn" href="'+mapURL(HOTEL)+'" target="_blank" rel="noopener">導航</a></div><details class="panel"><summary>車站、設備與入住資訊</summary><p>今宮戎站、惠美須町站步行約 4 分，大國町站約 10 分。大樓有電梯、網路、空調與浴室乾燥設備。</p><p>原住宿資料為 1/9 至 1/13。請確認深夜入住方式和 1/13 之後的住宿，未假設已續住。</p><a href="https://temco-co.com/list/article/hotel-vievle-namba-south-2/" target="_blank" rel="noopener">查看物業資料 ↗</a></details>'}
 function planCount(){return Object.values(data.plan).reduce((n,a)=>n+a.length,0)}
@@ -56,7 +56,7 @@ function stay(){return title('住宿資訊','四人同行 · 原訂房日期 1/9
 ].map(a=>'<div class="mini-row"><div class="symbol">↗</div><div class="textgrow"><strong>'+a[0]+'</strong><small>原始分享</small></div><a class="smallbtn" target="_blank" rel="noopener" href="'+a[1]+'">開啟</a></div>').join('')+'</div><p class="footnote">餐費為參考值，Lamp-tei 和 Dekasan 採原清單預算。價格按 ¥1 ≈ NT$0.204 換算；距離為住宿出發粗估。評價來源不同，不能直接排名。營業與排隊時間須行前再確認。</p>'}
 function title(t,s){return '<div class="hero"><div class="caps">OSAKA / 2027</div><h1>'+t+'</h1><p>'+s+'</p></div>'}
 function filterList(){let a=foods().filter(x=>(!data.cap||(x.hi!=null&&yen(x.hi)<=data.cap))&&(category==='全部'||x.type===category)&&(area==='全部'||x.area===area)&&(!q||[x.name,x.desc,x.area,x.type].join(' ').toLowerCase().includes(q.toLowerCase()))&&(!showFav||data.favorites.includes(x.id)));if(sort==='價格低至高')a.sort((a,b)=>(a.lo??Infinity)-(b.lo??Infinity));if(sort==='距離近至遠')a.sort((a,b)=>(a.dist??Infinity)-(b.dist??Infinity));if(sort==='推薦')a.sort((a,b)=>(recommended.includes(a.id)?recommended.indexOf(a.id):99)-(recommended.includes(b.id)?recommended.indexOf(b.id):99));return a}
-function food(){return title('大阪美食','每人餐費按 ¥1 ≈ NT$0.204 試算。距離由住宿起算，步行按每小時 4 公里估算，搭車請看路線。')+budget()+'<div class="searchbar"><input id="search" placeholder="搜尋餐廳、料理或商圈" value="'+safe(q)+'"><button class="smallbtn primary" data-action="newplace">＋新增</button></div><div class="filters">'+['全部',...new Set(foods().map(x=>x.type))].map(s=>'<button class="pill '+(category===s?'active':'')+'" data-cat="'+safe(s)+'">'+safe(s)+'</button>').join('')+'</div><div class="tools"><select id="area" aria-label="商圈">'+['全部',...new Set(foods().map(x=>x.area))].map(s=>'<option '+(s===area?'selected':'')+'>'+safe(s)+'</option>').join('')+'</select><select id="sort" aria-label="排序">'+['推薦','價格低至高','距離近至遠'].map(s=>'<option '+(s===sort?'selected':'')+'>'+s+'</option>').join('')+'</select><small id="count"></small></div><div class="grid" id="foodGrid"></div><p class="footnote">價位為選定餐點或預算。未確認資料標記待查；點開詳情可查看來源。</p>'}
+function food(){return title('美食清單','每人餐費按 ¥1 ≈ NT$0.204 試算。距離由住宿起算，步行按每小時 4 公里估算，搭車請看路線。')+ '<button class="smallbtn primary" data-go="vote">四人投票與自動排餐 ↗</button>'+budget()+'<div class="searchbar"><input id="search" placeholder="搜尋餐廳、料理或商圈" value="'+safe(q)+'"><button class="smallbtn primary" data-action="newplace">＋新增</button></div><div class="filters">'+['全部',...new Set(foods().map(x=>x.type))].map(s=>'<button class="pill '+(category===s?'active':'')+'" data-cat="'+safe(s)+'">'+safe(s)+'</button>').join('')+'</div><div class="tools"><select id="area" aria-label="商圈">'+['全部',...new Set(foods().map(x=>x.area))].map(s=>'<option '+(s===area?'selected':'')+'>'+safe(s)+'</option>').join('')+'</select><select id="sort" aria-label="排序">'+['推薦','價格低至高','距離近至遠'].map(s=>'<option '+(s===sort?'selected':'')+'>'+s+'</option>').join('')+'</select><small id="count"></small></div><div class="grid" id="foodGrid"></div><p class="footnote">價位為選定餐點或預算。未確認資料標記待查；點開詳情可查看來源。</p>'}
 function refreshFoods(){let a=filterList();$('#foodGrid').innerHTML=a.length?a.map(foodCard).join(''):'<div class="empty">沒有符合條件的餐廳</div>';$('#count').textContent=a.length+' 間';split()}
 function mapPage(){let x=byId(mapId)||HOTEL;return title('大阪地圖','選擇地點，查看位置或開啟 Google Maps 路線。')+'<div class="panel"><div class="linkrow"><div class="grow"><strong>'+safe(x.name)+'</strong><p class="muted">'+safe(x.address)+'</p></div><a class="smallbtn primary" href="'+mapURL(x)+'" target="_blank" rel="noopener">Google Maps</a></div><iframe class="map-frame" title="選定地點地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q='+encodeURIComponent((x.address||x.name)+' 日本')+'&amp;z=14&amp;output=embed"></iframe><p class="muted">如地圖無法載入，使用 Google Maps 按鈕。'+(x.id!=='hotel'?' <a target="_blank" rel="noopener" href="'+directionURL(x)+'">從住宿規劃路線</a>':'')+'</p></div>'+section('地點清單')+'<div class="filters">'+['全部',...new Set(all().map(x=>x.area))].map(a=>'<button class="pill '+(area===a?'active':'')+'" data-area="'+safe(a)+'">'+safe(a)+'</button>').join('')+'</div><div class="map-list">'+all().filter(x=>area==='全部'||x.area===area).map(y=>'<div class="map-row '+(y.id===x.id?'active':'')+'"><button class="grow" data-action="selectmap" data-id="'+safe(y.id)+'"><strong>'+safe(y.name)+'</strong><small>'+safe(y.area)+' · '+safe(y.type)+'</small></button><a class="smallbtn" target="_blank" rel="noopener" href="'+mapURL(y)+'">導航</a></div>').join('')+'</div>'}
 const returnLabel='六 · 週五 1/15（暫定）'
@@ -96,30 +96,15 @@ function budget(){
 function split(){
  if(!$("#split"))return
  document.querySelectorAll('[data-limit]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.limit)===(data.cap||0)))
- let left=data.cap||0
- const names=[]
- for(let x of filterList().filter(x=>x.hi!=null).sort((a,b)=>a.hi-b.hi)){
- if(yen(x.hi)<=left){left-=yen(x.hi);names.push(x.name)}}
- $('#split').textContent=data.cap?'按價位上限篩選。'+(names.length?'省錢組合（各一份） '+names.join(' ＋ ')+'，餘 NT$'+left:'目前條件沒有可選餐點'):'選擇金額，查看可負擔的店與搭配。'
-}
-function count(id){return Object.values(data.votes).filter(v=>v.includes(id)).length}
-function voteButton(x){
- return recommended.includes(x.id)?'<button data-vote="'+x.id+'" aria-pressed="'+data.votes[data.me].includes(x.id)+'">'+(data.votes[data.me].includes(x.id)?'已投':'投票')+' '+count(x.id)+'</button>':''
-}
-function ballot(){
- return '<div class="panel"><h3>同行投票 · '+Object.keys(data.votes).length+' 台裝置</h3><p class="muted">可複選，再按一次取消。把個人票單傳給同一位朋友，由他逐一開啟合併。重傳會更新同一台裝置的票。</p>'+recommended.slice().sort((a,b)=>count(b)-count(a)).map(id=>'<div class="mini-row"><strong class="grow">'+byId(id).name+'</strong>'+voteButton(byId(id))+'</div>').join('')+'<button class="smallbtn primary" id="sendVote">分享我的票單</button></div>'
+ $('#split').textContent='依餐點最高價篩選。預算會隨票單分享。'
 }
 document.addEventListener('click',async e=>{
  let b=e.target.closest('button');if(!b)return
  let {vote,limit,view}=b.dataset
  if(view){$('#modal').close();mapId=view;go('map')}
  if(limit!=null){$('#cap').value=limit==='0'?'':limit;$('#cap').dispatchEvent(new Event('input',{bubbles:true}))}
- if(recommended.includes(vote)){
- const v=data.votes[data.me];if(v.includes(vote))v.splice(v.indexOf(vote),1);else v.push(vote)
- persist();render();toast('已更新 · 到收藏分享票單')
- }
  if(b.id==='sendVote'){
- const url=location.href.split('#')[0]+'#vote='+data.me+','+data.votes[data.me].join(',')
+ const url=location.href.split('#')[0]+'#vote='+data.me+','+data.votes[data.me].join(',')+'~'+encodeURIComponent(JSON.stringify(myPrefs())).replaceAll('~','%7E')
  if(navigator.share)try{await navigator.share({title:'大阪美食票單',url});return}catch(err){if(err.name==='AbortError')return}
  copyText(url)
  }
@@ -133,9 +118,9 @@ function receive(){
  history.replaceState(null,'',location.href.split('#')[0])
  try{
  if(h.startsWith('#vote=')){
- let [id,...v]=h.slice(6).split(',');v=v.filter(Boolean)
+ let [rawVote,extra]=h.slice(6).split(/~(?!.*~)/);let [id,...v]=rawVote.split(',');v=v.filter(Boolean)
  if(!/^[a-f0-9-]{36}$/.test(id)||!v.every(x=>recommended.includes(x)))throw Error()
- if(id!==data.me&&confirm('合併這張票單？'+(v.map(x=>byId(x).name).join('、')||'空白票')))data.votes[id]=[...new Set(v)]
+ importBallot(id,v,extra)
  go('vote')
  }else{
  const a=JSON.parse(decodeURIComponent(h.slice(6)))
