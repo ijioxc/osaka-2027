@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大阪旅程 UI/UX 構思</title>
+<meta name="claude:search" content="一份旅遊行程網頁 App 的完整 UI/UX 構思：現況診斷、資訊架構、導覽與手勢、逐頁手機線框、關鍵操作流程、狀態回饋、資料模型與分階段實作路線。灰底黑字、橘色標示現在，像產品設計規格書。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ececec,#141416);--ink:light-dark(#111113,#f2f2f4);--mute:light-dark(#5f5f66,#a0a0a8);
+ --rail:light-dark(#c8c8cc,#3a3a40);--line:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));
+ --hot:light-dark(#b83a0b,#ff6a33);--card:light-dark(#f6f6f6,#1f1f23);--deep:light-dark(#111113,#f2f2f4);--onDeep:light-dark(#f2f2f4,#111113);
+ --sans:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--dot:"Doto",ui-monospace,monospace;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 18px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+small,.m{color:var(--mute)}
+.num{font-family:var(--dot);font-weight:800}
+code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere;background:var(--card);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.6 var(--mono)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding-block:10px;border-block:1px solid var(--line);scrollbar-width:none}
+.scroll a{flex:none;text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;min-height:40px;display:flex;align-items:center}
+.scroll a:hover,.scroll a:focus-visible{background:var(--card)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:clamp(17px,1.6vw,19px)}
+.musts{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.musts li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.musts b{display:block}
+.k{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--deep);color:var(--onDeep);font:800 13px var(--dot)}
+.stage{display:flex;justify-content:center}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+
+/* phone */
+.ph{width:250px;height:530px;flex:none;border-radius:36px;border:9px solid #0d0d0f;background:light-dark(#ececec,#141416);color:var(--ink);position:relative;overflow:hidden;font-size:11.5px;line-height:1.45;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.ph.big{width:290px;height:610px;font-size:12.5px}
+.ph .sb{display:flex;justify-content:space-between;padding:8px 18px 2px;font:600 10px var(--sans)}
+.ph .in{padding:6px 14px 70px;height:100%;overflow:hidden}
+.ph .ttl{font:600 10.5px var(--mono);color:var(--mute);display:flex;justify-content:space-between;margin:4px 0 8px}
+.ph .tb{position:absolute;left:8px;right:8px;bottom:8px;height:52px;border-radius:18px;background:light-dark(rgba(255,255,255,.82),rgba(40,40,46,.9));display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.ph .tb span{display:grid;place-items:center;align-content:center;gap:2px;font-size:10.5px;color:var(--mute)}
+.ph .tb span::before{content:"";width:16px;height:16px;border:1.6px solid currentColor;border-radius:5px}
+.ph .tb span:nth-child(1)::before{border-radius:50%}
+.ph .tb span:nth-child(3)::before{border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:13px;height:13px}
+.ph .tb span:nth-child(4)::before{border-radius:50%;width:9px;height:9px;box-shadow:7px 0 0 -1px currentColor}
+.ph .tb .on{color:var(--ink);font-weight:700}
+.ph .tb .on::after{content:"";position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--hot)}
+.ph .tb span{position:relative}
+.now{background:var(--deep);color:var(--onDeep);border-radius:16px;padding:12px 13px;margin-bottom:10px}
+.now .lb{font:600 10px var(--mono);opacity:.7;display:flex;justify-content:space-between}
+.now .nm{font-size:20px;font-weight:800;margin:2px 0}
+.now .row{display:flex;gap:6px;margin-top:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:600;background:transparent;color:inherit;white-space:nowrap}
+.now .btn{border-color:rgba(255,255,255,.35)}
+:root[data-theme=dark] .now .btn{border-color:rgba(0,0,0,.3)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn.ink{background:var(--deep);border-color:var(--deep);color:var(--onDeep)}
+.tl{display:grid;grid-template-columns:34px 14px 1fr;column-gap:6px}
+.tl .t{font-size:10px;color:var(--mute);padding-top:3px}
+.tl .r{position:relative;display:flex;justify-content:center}
+.tl .r::before{content:"";position:absolute;top:0;bottom:0;width:1.5px;background:var(--rail)}
+.tl .r i{position:relative;margin-top:5px;width:9px;height:9px;border-radius:50%;border:1.6px solid var(--ink);background:var(--bg)}
+.tl .r i.sq{border-radius:1px}
+.tl .r i.done{opacity:.4;background:var(--ink)}
+.tl .r i.hot{border-color:var(--hot);background:var(--hot)}
+.tl .c{padding:1px 0 8px}
+.tl .c b{display:block;font-size:12px}
+.tl .c.done b{text-decoration:line-through;opacity:.5}
+.tl .c.hot b{color:var(--hot)}
+.tl .c.add{color:var(--hot);font-size:11px}
+.mini{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;font-size:11px}
+.sec{font:600 10px var(--mono);color:var(--mute);margin:10px 0 4px}
+.float{position:absolute;right:14px;bottom:70px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:600;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);font-size:10px;white-space:nowrap}
+.chip.on{background:var(--deep);color:var(--onDeep);border-color:var(--deep)}
+.chips{display:flex;gap:4px;overflow:hidden;margin:6px 0}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
+.wk .h{text-align:center;font-size:10px;line-height:1.2}
+.wk .h b{display:block;font:800 12px var(--dot)}
+.wk .h.td{color:var(--hot)}
+.wk .col{display:grid;gap:3px;align-content:start}
+.wk .p{border-radius:7px;background:var(--card);border:1px solid var(--line);font-size:9.5px;line-height:1.15;padding:5px 2px;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.wk .p.s{border-radius:2px;border-color:var(--ink)}
+.wk .p.ex{background:var(--deep);color:var(--onDeep)}
+.wk .p.e{background:transparent;border-style:dashed;color:var(--mute)}
+.wk .cut{height:0;border-top:1.5px solid var(--hot);margin:2px 0;opacity:.7}
+.map{position:relative;height:250px;margin:0 -14px;background:light-dark(#e4e4e6,#1b1b1f);overflow:hidden}
+.map svg{width:100%;height:100%;display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:6px 14px 70px}
+.grip{width:34px;height:4px;border-radius:2px;background:var(--rail);margin:2px auto 8px}
+.srch{border:1px solid var(--line);border-radius:12px;padding:7px 10px;color:var(--mute);background:var(--card);font-size:11px;margin:4px 0}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700;border:1.5px solid var(--ink)}
+.av.me{background:var(--deep);color:var(--onDeep)}
+.av.wait{border-style:dashed;color:var(--mute);border-color:var(--rail)}
+.bar{height:5px;border-radius:3px;background:var(--rail);overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.diff{border-radius:10px;border:1px solid var(--line);padding:7px 9px;margin:5px 0;background:var(--card)}
+.diff .tag{font:700 9.5px var(--mono)}
+.diff .chips{flex-wrap:wrap}
+.add2 .tag{color:light-dark(#2c7a3f,#6cc28a)}.rm .tag{color:var(--hot)}
+.cf{border-color:var(--hot)}
+
+/* sections */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.prob{border-top:1px solid var(--line);padding:14px 0}
+.prob .a{display:grid;grid-template-columns:4.2em 1fr;gap:4px 10px;font-size:15px}
+.prob .a span:nth-child(odd){color:var(--mute);font-size:13px;padding-top:2px}
+.prob h4{margin:0 0 6px;font-size:16px}
+.prin{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:2px solid var(--ink)}
+.prin div{padding:14px 16px 16px 0;border-bottom:1px solid var(--line)}
+.prin b{display:block;font-size:17px;margin-bottom:4px}
+.ia{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.ia>div{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line)}
+.ia h4{margin:0 0 2px;font-size:20px}
+.ia ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.ia .ix{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.ia{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.ia{grid-template-columns:1fr}}
+.map2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 12px;font-size:15px;margin-top:14px;align-items:center}
+.map2 .o{color:var(--mute)}
+.map2 .ar{color:var(--hot);font-weight:700}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.scr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding-block:28px;border-top:1px solid var(--line)}
+.scr .phs{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.scr ul{padding-left:18px;margin:8px 0 0}
+.scr li{margin-bottom:6px}
+@media(max-width:760px){.scr{grid-template-columns:1fr}}
+.flow{margin-top:20px}
+.flow h3{margin:0 0 8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;counter-reset:s}
+.steps div{position:relative;padding:12px 14px 12px 0;border-top:2px solid var(--rail);font-size:14px}
+.steps div::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);display:grid;place-items:center;font:800 11px var(--dot)}
+.steps div:last-child{border-top-color:var(--hot)}
+.steps div:last-child::before{border-color:var(--hot);color:var(--hot)}
+.steps b{display:block;margin-top:6px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.road>div{border-top:4px solid var(--ink);padding-top:12px}
+.road>div:first-child{border-top-color:var(--hot)}
+.road h4{margin:0;font-size:20px}
+.road ul{padding-left:18px;font-size:14.5px}
+@media(max-width:760px){.road{grid-template-columns:1fr}}
+.note{font-size:13px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap hero">
+ <div>
+  <p class="m" style="margin-bottom:10px">大阪旅程 2027 · 1/9 – 1/16 · 四人同行 · UI/UX 構思</p>
+  <h1>打開就知道「現在去哪」，四個人共用一份行程</h1>
+  <p class="lede">網站目前有四套入口（輪盤、左下三顆圖示、頂部日期列、左右滑頁），美食清單只有 5 家、地圖卻有 133 筆，兩邊不相通。構思把它收成<b>四個有字的分頁</b>：今天、行程、地點、同行；首頁依日期自動變成出發前倒數、旅途中的下一站、回程日的機場時程。</p>
+  <ul class="musts">
+   <li><span class="k">1</span><div><b>首頁改成「今天」</b>出發前看待決事項，旅途中一個大按鈕導航到下一站，回程日直接是機場倒數。</div></li>
+   <li><span class="k">2</span><div><b>133 個地點變成唯一的地點庫</b>地圖上的每一家都能收藏、投票、加入行程，不再只有 5 家能排。</div></li>
+   <li><span class="k">3</span><div><b>分享改成「合併」而非「取代」</b>收到同行的連結先看差異，再決定收下哪些，時段設定也一起帶過去。</div></li>
+  </ul>
+ </div>
+ <div class="stage">
+  <div class="ph big" aria-label="線框：今天，旅途中">
+   <div class="sb"><span>13:20</span><span>●●● 82%</span></div>
+   <div class="in">
+    <div class="ttl"><span>D3 · 週二 12 日</span><span>4 站完成 1</span></div>
+    <div class="now">
+     <div class="lb"><span>下一站</span><span>■ 景點</span></div>
+     <div class="nm">大阪城</div>
+     <div style="font-size:11px;opacity:.8">天滿・谷町 · 從月盜直線 1.1 km</div>
+     <div class="row"><span class="btn hot">導航 ↗</span><span class="btn">到了，打勾 ✓</span><span class="btn">換一個</span></div>
+    </div>
+    <div class="tl">
+     <span class="t">午餐</span><span class="r"><i class="done"></i></span><div class="c done"><b>月盜</b><small>玉子燒與牛肉定食</small></div>
+     <span class="t">下午</span><span class="r"><i class="sq hot"></i></span><div class="c hot"><b>大阪城</b><small>歷史建築、公園</small></div>
+     <span class="t"></span><span class="r"><i class="sq"></i></span><div class="c"><b>心齋橋 PARCO</b><small>逛街、選物</small></div>
+     <span class="t"></span><span class="r"><i></i></span><div class="c"><b>Melt Chocolate</b><small>熱巧克力 ¥850</small></div>
+     <span class="t">晚餐</span><span class="r"><i style="border-style:dashed"></i></span><div class="c add">＋ 從附近收藏安排</div>
+    </div>
+    <div class="sec">大阪城附近的收藏 · 1.1 km 內</div>
+    <div class="mini"><span>中華SOBA辻 <small>拉麵</small></span><small>0.9 km</small></div>
+    <div class="mini"><span>Henry's PIZZA <small>洋食</small></span><small>1.0 km</small></div>
+   </div>
+   <span class="float">回飯店 ↗</span>
+   <div class="tb"><span class="on">今天</span><span>行程</span><span>地點</span><span>同行</span></div>
+  </div>
+ </div>
+</div>
+<p class="wrap note" style="margin-top:14px">線框裡的時間、電量和完成數是示意；地點、價格、距離取自網站現有資料（直線距離，非實際步行時間）。</p>
+</header>
+
+<nav class="band" style="padding-block:0" aria-label="章節">
+ <div class="wrap scroll">
+  <a href="#diag">現況診斷</a><a href="#rules">設計原則</a><a href="#ia">資訊架構</a><a href="#nav">導覽與手勢</a><a href="#screens">逐頁畫面</a><a href="#flows">關鍵流程</a><a href="#states">狀態與回饋</a><a href="#data">資料與同步</a><a href="#a11y">無障礙與效能</a><a href="#road">實作路線</a>
+ </div>
+</nav>
+
+<section class="band" id="diag">
+<div class="wrap">
+ <h2>現況有八個卡點，多數來自「入口重複」和「資料分兩套」</h2>
+ <p class="m">依目前 <code>main</code> 的程式碼與手機實測整理。</p>
+ <div class="grid2" id="probs"></div>
+</div>
+</section>
+
+<section class="band" id="rules">
+<div class="wrap">
+ <h2>五條原則決定每個取捨</h2>
+ <div class="prin">
+  <div><b>今天優先</b>畫面依日期變：出發前、旅途中、回程日各有自己的首頁內容。</div>
+  <div><b>單手、一眼</b>走路中只用拇指；主要動作在螢幕下半部，字不小於 13px。</div>
+  <div><b>一個地點庫</b>美食、景點、住宿、收藏都是同一種「地點」，到處都能加入行程。</div>
+  <div><b>合併不覆蓋</b>四人各自編輯，交換時看差異再收下，任何操作都能復原。</div>
+  <div><b>沿用現在的樣子</b>灰底黑字、○ 美食 ■ 景點、橘色只標「現在／選中」、點陣數字。</div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="ia">
+<div class="wrap">
+ <h2>四個分頁裝下全部功能，每個功能只有一個家</h2>
+ <div class="ia">
+  <div><h4>今天</h4><div class="ix">預設首頁 · 依日期切換</div><ul><li>出發前：倒數、待決事項、各天排了幾站</li><li>旅途中：下一站、今日時間軸、附近收藏、回飯店</li><li>回程日：機場時程與最晚出發時間</li></ul></div>
+  <div><h4>行程</h4><div class="ix">規劃與調整</div><ul><li>週總覽（7 欄，有字）</li><li>日頁：上午／午餐／下午／晚餐／晚上</li><li>行程地圖（每日路線）</li><li>住宿兩段、回程航班</li><li>預算小計</li></ul></div>
+  <div><h4>地點</h4><div class="ix">133 筆 + 自訂</div><ul><li>地圖／清單切換</li><li>10 類篩選、搜尋、商圈</li><li>收藏（最愛、想去）</li><li>地點詳情：加入行程、投票、導航</li><li>新增地點、貼上連結待確認</li></ul></div>
+  <div><h4>同行</h4><div class="ix">四人協作</div><ul><li>成員與暱稱</li><li>投票：想吃 1 分、必吃 3 分</li><li>排餐建議與套用</li><li>分享與收到的合併</li><li>我的設定：文字量、外觀、離線</li></ul></div>
+ </div>
+ <h3>舊入口搬到哪裡</h3>
+ <div class="map2" id="moves"></div>
+</div>
+</section>
+
+<section class="band" id="nav">
+<div class="wrap">
+ <h2>底部分頁負責去哪，手勢只負責「同一頁裡移動」</h2>
+ <p>分頁列固定在底部、有字、高 52px，四個目標各寬約 90px。目前的輪盤不拿掉，改做它最擅長的事：在行程頁按住右下角，轉動選日期（程式裡已有日期模式 <code>kind='sem'</code>）。左下三顆無字圖示移除，功能併入「地點」與「同行」。</p>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>手勢</th><th>在哪裡</th><th>結果</th></tr></thead>
+  <tbody id="gest"></tbody>
+ </table></div>
+ <h3>網址與返回</h3>
+ <p>每個分頁和日頁都有自己的網址（<code>#today</code>、<code>#plan</code>、<code>#plan-d3</code>、<code>#places</code>、<code>#group</code>），瀏覽器返回鍵、iOS 邊緣右滑都回到上一個畫面；分享的行程與票單改成 <code>#share</code> 開頭，打開後進入合併預覽。</p>
+</div>
+</section>
+
+<section class="band" id="screens">
+<div class="wrap">
+ <h2>逐頁畫面：每頁先回答一個問題</h2>
+
+ <div class="scr">
+  <div class="phs">
+   <div class="ph" aria-label="線框：今天，出發前">
+    <div class="sb"><span>21:40</span><span>●●●</span></div>
+    <div class="in">
+     <div class="ttl"><span>大阪 2027</span><span>1/9 – 1/16</span></div>
+     <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:54px;line-height:1">23</span><b style="font-size:14px">天後出發</b></div>
+     <small>1/9 週六 約 22:00 抵達 · Hotel Vievle Namba South</small>
+     <div class="sec">待決事項 · 3</div>
+     <div class="diff cf"><b>第二間住宿</b><br><small>1/13 起的飯店名稱與地址待補</small></div>
+     <div class="diff"><b>回程航班</b><br><small>暫按 14:55 起飛規劃，待確認</small></div>
+     <div class="diff"><b>美食投票</b> <small>已收 1/4 人</small><div class="bar"><i style="width:25%"></i></div></div>
+     <div class="sec">每天排了幾站</div>
+     <div id="perday"></div>
+    </div>
+    <div class="tb"><span class="on">今天</span><span>行程</span><span>地點</span><span>同行</span></div>
+   </div>
+   <div class="ph" aria-label="線框：今天，回程日">
+    <div class="sb"><span>09:05</span><span>●●●</span></div>
+    <div class="in">
+     <div class="ttl"><span>D7 · 週六 16 日</span><span>回程</span></div>
+     <div class="now"><div class="lb"><span>關西國際機場</span><span>起飛</span></div><div class="nm"><span class="num">14:55</span></div><div style="font-size:11px;opacity:.8">航班待確認 · 先抓起飛前 3 小時抵達</div><div class="row"><span class="btn hot">導航到臨空城 ↗</span></div></div>
+     <div class="tl">
+      <span class="t">早上</span><span class="r"><i class="done"></i></span><div class="c done"><b>早餐、整理行李</b></div>
+      <span class="t num" style="font-size:11px">10:00</span><span class="r"><i class="hot"></i></span><div class="c hot"><b>出發前往臨空城</b><small>新今宮搭南海空港急行約 35 分</small></div>
+      <span class="t">可選</span><span class="r"><i class="sq" style="border-style:dashed"></i></span><div class="c"><b>Rinku Premium Outlets</b><small>通常 10:00 開門</small></div>
+      <span class="t num" style="font-size:11px">11:15</span><span class="r"><i></i></span><div class="c"><b>最晚離開 Outlet</b><small>到關西機場站約 6 分</small></div>
+      <span class="t num" style="font-size:11px">11:55</span><span class="r"><i class="sq"></i></span><div class="c"><b>抵達航廈</b></div>
+     </div>
+    </div>
+    <div class="tb"><span class="on">今天</span><span>行程</span><span>地點</span><span>同行</span></div>
+   </div>
+  </div>
+  <div>
+   <h3 style="margin-top:0">今天：「我現在該做什麼？」</h3>
+   <p>依日本時間自動判斷階段，不需要使用者設定「開啟時顯示」。旅途中的版本就是頁首那支手機。</p>
+   <ul>
+    <li><b>出發前</b>：點陣大數字倒數；「待決事項」集中顯示所有標著「待確認」的資料（第二間住宿、航班、投票人數），點一下直接到要填的地方；每天的站數條讓空白的 D5、D6 一眼可見。</li>
+    <li><b>旅途中</b>：黑色「下一站」卡固定在最上面，三個動作：導航（開 Google Maps 大眾運輸）、到了打勾、換一個（列出 1 km 內同類收藏）。打勾後卡片自動換成下一站，並跳出「復原」。</li>
+    <li><b>晚上 21:00 後</b>：卡片換成「明天第一站」與「回飯店 ↗」。</li>
+    <li><b>回程日</b>：沿用現有機場行程內容，加上「最晚出發」的倒數；可選的 Outlet 用虛線標示。</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="scr">
+  <div class="phs">
+   <div class="ph" aria-label="線框：行程週總覽">
+    <div class="sb"><span>21:42</span><span>●●●</span></div>
+    <div class="in">
+     <div class="ttl"><span>行程 · 週</span><span>10 站</span></div>
+     <div class="wk" id="week"></div>
+     <div class="sec" style="margin-top:12px">兩段住宿</div>
+     <div class="mini"><span>Hotel Vievle Namba South</span><small>1/9–1/13</small></div>
+     <div class="mini" style="color:var(--hot)"><span>第二間飯店</span><small>待補 →</small></div>
+     <div class="sec">已排餐飲 · 每人</div>
+     <div style="font:800 20px var(--dot)">NT$ 1,040<small style="font:12px var(--sans)"> 起</small></div>
+    </div>
+    <div class="tb"><span>今天</span><span class="on">行程</span><span>地點</span><span>同行</span></div>
+   </div>
+   <div class="ph" aria-label="線框：行程日頁編輯">
+    <div class="sb"><span>21:43</span><span>●●●</span></div>
+    <div class="in">
+     <div class="ttl"><span>‹ D3 · 週二 12 日</span><span style="color:var(--hot)">完成</span></div>
+     <div class="tl">
+      <span class="t">上午</span><span class="r"></span><div class="c add">＋ 加入</div>
+      <span class="t">午餐</span><span class="r"><i></i></span><div class="c"><b>月盜 ⋮⋮</b><small>¥1,000 · 售完即止</small></div>
+      <span class="t"></span><span class="r"></span><div class="c"><small>↓ 直線 1.1 km</small></div>
+      <span class="t">下午</span><span class="r"><i class="sq"></i></span><div class="c"><b>大阪城 ⋮⋮</b></div>
+      <span class="t"></span><span class="r"></span><div class="c"><small>↓ 直線 2.7 km</small></div>
+      <span class="t"></span><span class="r"><i class="sq"></i></span><div class="c"><b>心齋橋 PARCO ⋮⋮</b></div>
+      <span class="t"></span><span class="r"><i></i></span><div class="c"><b>Melt Chocolate ⋮⋮</b></div>
+      <span class="t">晚餐</span><span class="r"></span><div class="c add">＋ 加入</div>
+     </div>
+     <div class="sheet" style="height:250px">
+      <div class="grip"></div>
+      <b>加入到 D3 晚餐</b>
+      <div class="srch">搜尋 133 個地點</div>
+      <div class="chips"><span class="chip on">附近</span><span class="chip">想去</span><span class="chip">投票高</span><span class="chip">拉麵</span></div>
+      <div class="mini"><span>Shake Shack 大丸心齋橋店</span><small>距 PARCO 0.2 km ＋</small></div>
+      <div class="mini"><span>Shabucho <small>涮涮鍋</small></span><small>0.3 km ＋</small></div>
+     </div>
+    </div>
+    <div class="tb"><span>今天</span><span class="on">行程</span><span>地點</span><span>同行</span></div>
+   </div>
+  </div>
+  <div>
+   <h3 style="margin-top:0">行程：「哪幾天排好了、哪幾天還空著？」</h3>
+   <ul>
+    <li><b>週總覽</b>保留現在的 7 欄與兩條橘色餐期線，但膠囊裡寫 2–4 字店名（現在是空白灰色膠囊）；景點方角、美食圓角、住宿與機場用黑底。空的日子顯示虛線「＋」。</li>
+    <li>點欄位進入<b>日頁</b>；左右滑換日（保留現有 scroll-snap），右下角輪盤按住轉可直接跳日。</li>
+    <li><b>編輯</b>：長按任一站出現拖曳把手 ⋮⋮，可上下移動或拖過餐期線換時段；向左滑出「移除」。取代現在的 ↑ ↓ × 三顆小按鈕與下拉選單。</li>
+    <li><b>＋ 加入</b>開啟底部面板，預設「附近」：以前一站為中心排序 133 個地點，不再是長長的 &lt;select&gt;。</li>
+    <li>每兩站之間標示直線距離；標題寫「直線」，避免被當成實際步行時間。</li>
+    <li>住宿、預算小計移到週總覽下方；「套用草案」改放到日頁的空狀態裡。</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="scr">
+  <div class="phs">
+   <div class="ph" aria-label="線框：地點地圖">
+    <div class="sb"><span>21:45</span><span>●●●</span></div>
+    <div class="in">
+     <div class="srch" style="margin-top:2px">搜尋店名、商圈、料理</div>
+     <div class="chips"><span class="chip on">全部 133</span><span class="chip">居酒屋 28</span><span class="chip">洋食 20</span><span class="chip">購物 16</span></div>
+     <div class="map"><svg id="pins" viewBox="0 0 250 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="市中心 124 個收藏的實際位置"></svg></div>
+     <div class="sheet" style="height:190px">
+      <div class="grip"></div>
+      <b>這一帶有 124 個收藏</b>
+      <div class="chips"><span class="chip on">地圖</span><span class="chip">清單</span><span class="chip">只看想去 21</span></div>
+      <div class="mini"><span>Osaka Kizu Market <small>市場</small></span><small>距住宿 0.4 km</small></div>
+      <div class="mini"><span>Gomi Hatchin Ramen <small>拉麵</small></span><small>0.4 km</small></div>
+     </div>
+    </div>
+    <div class="tb"><span>今天</span><span>行程</span><span class="on">地點</span><span>同行</span></div>
+   </div>
+   <div class="ph" aria-label="線框：地點詳情">
+    <div class="sb"><span>21:46</span><span>●●●</span></div>
+    <div class="in" style="padding-top:0">
+     <div class="map" style="height:150px"><svg id="pins2" viewBox="0 0 250 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
+     <div class="sheet" style="top:150px;padding-top:6px">
+      <div class="grip"></div>
+      <small>洋食 · 天滿・京橋 · 最愛清單</small>
+      <div style="font-size:19px;font-weight:800;line-height:1.2">Grill Lamp-tei</div>
+      <div style="margin:4px 0">每人 ¥900–1,650 <small>（NT$184–337）</small></div>
+      <small>日式洋食 · 招牌 A 套餐有炸豬菲力 · 距住宿 5.5 km</small>
+      <div class="diff" style="margin-top:8px"><b>已排在 D2</b> <small>· 1/11 週一</small></div>
+      <div class="sec">加入行程</div>
+      <div class="chips"><span class="chip">日 10</span><span class="chip on">一 11</span><span class="chip">二 12</span><span class="chip">三 13</span><span class="chip">四 14</span></div>
+      <div class="sec">我的票</div>
+      <div class="chips"><span class="chip on">想吃 +1</span><span class="chip">必吃 +3</span><small style="align-self:center">全組 2 分</small></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><span class="btn ink">導航 ↗</span><span class="btn">Google Maps</span><span class="btn">♡</span></div>
+     </div>
+    </div>
+    <div class="tb"><span>今天</span><span>行程</span><span class="on">地點</span><span>同行</span></div>
+   </div>
+  </div>
+  <div>
+   <h3 style="margin-top:0">地點：「附近有什麼我們存過的？」</h3>
+   <ul>
+    <li>把「美食清單」「收藏地圖」「我的收藏」三頁合成一頁；資料來源從 <code>places.js</code> 的 133 筆加上自訂地點，舊的 5 家推薦併入同一份並保留食記。</li>
+    <li>地圖與清單是同一份結果的兩種排列，篩選、搜尋、捲動位置在切換時保留。分類用現有 10 類顏色與圖示。</li>
+    <li>底部面板三段高度：收合（只有數量）、半開（前 3 筆）、全開（清單）。寬螢幕（≥ 740px）改為左側固定欄。</li>
+    <li><b>地點詳情</b>改成底部面板，取代置中對話框：上方地圖仍可見；最常用的「加入行程」用日期晶片一點完成，不再先開對話框再選下拉。</li>
+    <li>「新增地點」與「貼上 IG／地圖連結」放在搜尋框右側的 ＋；連結先進「待確認」，在詳情頁補齊後變成正式地點。</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="scr">
+  <div class="phs">
+   <div class="ph" aria-label="線框：同行與投票">
+    <div class="sb"><span>21:50</span><span>●●●</span></div>
+    <div class="in">
+     <div class="ttl"><span>同行 · 4 人</span><span>我 ⚙</span></div>
+     <div style="display:flex;gap:6px;align-items:center"><span class="av me">我</span><span class="av">B</span><span class="av wait">？</span><span class="av wait">？</span><small>&nbsp;2/4 已交票</small></div>
+     <div class="sec">餐廳票數 · 想吃 1 分、必吃 3 分</div>
+     <div id="votes"></div>
+     <div class="now" style="margin-top:8px;padding:10px 12px"><div class="lb"><span>排餐建議 · 首選</span><span>示意</span></div><div style="font-size:12px;margin:4px 0">D1 午餐 Dekasan · D1 晚餐 大阪豬排 · D2 午餐 Grill Lamp-tei</div><div class="row"><span class="btn hot">套用到行程</span><span class="btn">看備選</span></div></div>
+     <div style="display:flex;gap:6px"><span class="btn ink">傳行程給同行</span><span class="btn">傳我的票</span></div>
+    </div>
+    <div class="tb"><span>今天</span><span>行程</span><span>地點</span><span class="on">同行</span></div>
+   </div>
+   <div class="ph" aria-label="線框：收到分享的合併預覽">
+    <div class="sb"><span>22:05</span><span>●●●</span></div>
+    <div class="in">
+     <div class="ttl"><span>收到 B 傳來的行程</span><span>3 處不同</span></div>
+     <p style="font-size:11.5px;margin-bottom:6px">逐項決定要不要收下；沒有勾的保留你原本的。</p>
+     <div class="diff add2"><span class="tag">＋ 新增</span><br><b>D4 · Osaka Kizu Market</b><br><small>上午 · 市場</small><div style="text-align:right">☑</div></div>
+     <div class="diff rm"><span class="tag">− 移除</span><br><b>D3 · Melt Chocolate</b><br><small>對方刪掉了這站</small><div style="text-align:right">☐</div></div>
+     <div class="diff cf"><span class="tag" style="color:var(--hot)">≠ 兩人都改了</span><br><b>D2 午餐</b><div class="chips"><span class="chip on">我的：Grill Lamp-tei</span><span class="chip">B：MUGEN Ramen</span></div></div>
+     <div style="display:flex;gap:6px;margin-top:8px"><span class="btn hot">合併 2 項</span><span class="btn">全部用對方的</span></div>
+    </div>
+    <div class="tb"><span>今天</span><span>行程</span><span>地點</span><span class="on">同行</span></div>
+   </div>
+  </div>
+  <div>
+   <h3 style="margin-top:0">同行：「大家意見收齊了嗎？」</h3>
+   <ul>
+    <li>上方四個頭像就是進度：實心已交票、虛線還沒。點虛線頭像直接開分享面板。</li>
+    <li>投票規則沿用（想吃 1、必吃 3、取四人最低預算），但票也能在地點詳情裡投，這頁只看結果與排餐建議。</li>
+    <li><b>收到連結</b>不再用 <code>confirm()</code> 二選一取代整份行程，而是合併預覽：新增、移除、兩人都改的衝突分三色，逐項勾選。合併後 toast 附「復原」。</li>
+    <li>右上「我 ⚙」收納：暱稱、文字量（完整／標準／精簡）、外觀、離線下載、清除本機資料。</li>
+    <li>第一次從朋友連結打開時，先問一句暱稱，再直接進合併預覽；不會看到空白首頁。</li>
+   </ul>
+   <p class="note">B、票數、排餐組合為示意內容。</p>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="flows">
+<div class="wrap">
+ <h2>六個關鍵流程，每個都在四步內完成</h2>
+ <div id="flowbox"></div>
+</div>
+</section>
+
+<section class="band" id="states">
+<div class="wrap">
+ <h2>每個畫面都要有空、離線、錯誤三種樣子，破壞性操作一律可復原</h2>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>狀態</th><th>出現在</th><th>畫面怎麼說、怎麼做</th></tr></thead>
+  <tbody id="statebox"></tbody>
+ </table></div>
+ <h3>回饋規則</h3>
+ <ul>
+  <li><b>Toast</b>：底部分頁列上方，停留 4 秒；凡是移除、合併、套用排餐、取代行程，都帶「復原」按鈕。保留一步的快照即可。</li>
+  <li><b>震動與音效</b>：只留給輪盤轉格（現有 <code>tick()</code>）與「打勾完成」，其他操作不震動。</li>
+  <li><b>確認對話框</b>只剩兩處：清除本機資料、全部用對方的行程。其餘改成「先做、可復原」。</li>
+  <li><b>載入</b>：地圖磚未到時先畫灰底與點位，不顯示轉圈；清單永遠先出現。</li>
+ </ul>
+</div>
+</section>
+
+<section class="band" id="data">
+<div class="wrap">
+ <h2>資料改成「地點」與「站」兩層，時段跟著行程一起分享</h2>
+ <p>現在午餐／晚餐分隔存在 <code>osaka-ui-midday-*</code>、<code>osaka-ui-dinner-*</code> 這些介面設定裡，分享行程時不會帶走；地點分成 <code>raw</code>（5 家）、<code>sights</code>（5 處）與 <code>osakaPlaces</code>（133 筆）三份。建議：</p>
+<pre>Place  { id, name, kind: 10 類之一 | '住宿', area, lat, lng,
+         list: '最愛' | '想去' | '自訂', price?: [lo, hi], note?, links[] }
+Stop   { id, placeId, day: 0–7, slot: 'am'|'lunch'|'pm'|'dinner'|'night',
+         order, done, by: memberId, at: 時間戳 }
+Member { id, nick, color, votes: { placeId: 1 | 3 }, cap, tripCap }
+Trip   { stops: Stop[], members: Member[], version }</pre>
+ <p>每個 Stop 帶 <code>by</code> 與 <code>at</code>，合併時才能判斷「誰後改」與「兩人都改」。localStorage 鍵沿用 <code>osaka2027-v1</code>，第一次載入時把舊的 <code>plan</code> 與時段設定轉成 Stop，舊資料不遺失。</p>
+ <h3>同步分兩階段</h3>
+ <div class="grid2">
+  <div class="prob"><h4>第一階段：連結合併（不需伺服器）</h4><p>沿用現在的網址分享，內容改成整份 Trip（壓縮後放在 <code>#share</code> 之後），收到時走合併預覽。四人各傳一次即可對齊。</p></div>
+  <div class="prob"><h4>第二階段：共用行程（選做）</h4><p>加一個小型後端（例如 Cloudflare Worker + KV），四人用同一個邀請碼讀寫；離線時排隊，連線後自動合併。介面不變，只是「傳行程」按鈕變成「已同步」。</p></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="a11y">
+<div class="wrap">
+ <h2>無障礙與效能：在日本街頭、訊號不穩、一隻手拿著行李也能用</h2>
+ <div class="grid2">
+  <div class="prob"><h4>操作</h4><p>所有可點目標至少 44×44px（現在週總覽膠囊 28px 寬、左下三顆圖示 40px）；圖示按鈕一律有文字或 <code>aria-label</code>；輪盤保留鍵盤方向鍵操作；拖曳排序提供「上移／下移」的替代按鈕給螢幕閱讀器。</p></div>
+  <div class="prob"><h4>閱讀</h4><p>內文 15–17px，最小 13px；現在的灰字 <code>#6c6c73</code> 對 <code>#ececec</code> 只有 4.4:1，略低於 4.5:1，建議加深到 <code>#5f5f66</code>（5.4:1）；橘色 <code>#e0480f</code> 只有 3.5:1，只適合大字與圖形，小字改用 <code>#b83a0b</code>（4.9:1）。橘色只當重點，旁邊一定有字或形狀。</p></div>
+  <div class="prob"><h4>離線</h4><p>加 Service Worker 快取 HTML、JS、CSS、Doto 字型與 133 筆資料；出發前在「我 ⚙」提供「下載大阪市中心地圖」把常用範圍的地圖磚存起來。離線時頂部顯示一條細灰條「離線中，變更會保留在這台手機」。</p></div>
+  <div class="prob"><h4>動態與電量</h4><p>尊重 <code>prefers-reduced-motion</code>（現有輪盤已做）；輪盤玻璃折射只在桌機 Chrome 開啟的現行策略保留；地圖沿用現行「不合併、每點有分類圖示」的做法。</p></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="road">
+<div class="wrap">
+ <h2>三步實作，第一步就能在出發前上線</h2>
+ <p class="m">今天是 12/17，距離 1/9 出發約三週。</p>
+ <div class="road">
+  <div><h4>P0 · 結構（約一週）</h4><ul>
+   <li>底部四分頁取代左下三顆圖示；輪盤改為行程頁的跳日工具（<code>views.js</code>）</li>
+   <li>新增「今天」頁三種階段（新檔 <code>today.js</code>）</li>
+   <li>地點統一：<code>places.js</code> 為主，<code>app.js</code> 的 <code>raw</code>、<code>sights</code> 併入</li>
+   <li>週總覽膠囊加字、加大到 44px</li>
+   <li>網址路由 <code>#today</code> 等，返回鍵可用</li>
+  </ul></div>
+  <div><h4>P1 · 協作與旅途（約一週）</h4><ul>
+   <li>Stop 資料模型與舊資料轉換</li>
+   <li>合併預覽取代 <code>confirm()</code> 取代式匯入（<code>receive()</code>）</li>
+   <li>地點詳情改底部面板，日期晶片一點加入</li>
+   <li>長按拖曳排序、左滑移除、Toast 復原</li>
+   <li>Service Worker 離線快取</li>
+  </ul></div>
+  <div><h4>P2 · 加分（行有餘力）</h4><ul>
+   <li>共用行程後端與邀請碼</li>
+   <li>「換一個」附近替代與營業時間提醒</li>
+   <li>離線地圖下載</li>
+   <li>回程後的回顧頁：走過的路線與打勾紀錄</li>
+  </ul></div>
+ </div>
+ <h3>驗收方式</h3>
+ <p>每一步都用 iPhone 尺寸實機走一次六個流程；P0 完成的標準是「新加入的朋友不看說明，30 秒內找到 D3 的午餐並導航過去」。</p>
+</div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap"><hr><p style="margin-top:14px">依 osaka-2027 目前的程式碼（app.js、views.js、atlas.js、trip.js、dining.js、places.js）整理。</p></div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const probs=[
+ ['入口重複，找不到東西','右下輪盤 6 項、左下 3 顆無字圖示、頂部日期列、左右滑頁四套並存；收藏、投票各有兩個入口，住宿只在輪盤裡，設定藏在六角螺帽。','四個有字的底部分頁，每個功能只有一個家。'],
+ ['能排進行程的只有 5 家','美食清單來自 app.js 的 5 家，地圖有 133 筆收藏，但地圖上的店不能加入行程或投票。','133 筆合成一個地點庫，到處都能加入行程。'],
+ ['週總覽看不出內容','格子是空白灰色膠囊，要點進日頁才知道排了什麼；膠囊實測 28×41px，寬度不到 44px 建議值。','膠囊寫 2–4 字、方圓區分景點美食、加大。'],
+ ['旅途中沒有「下一站」','要先找到當天的日頁、再點地點、再開地圖；回飯店路線要從住宿頁找。','「今天」頁的下一站卡：導航、打勾、換一個。'],
+ ['分享會整份覆蓋','收到行程連結只有 confirm()「取代本機行程？」，兩人各自改的內容會被蓋掉。','合併預覽：逐項收下，附復原。'],
+ ['時段不會跟著分享','午餐、晚餐分隔存在 osaka-ui-* 介面設定，傳給朋友後時段全部回到預設。','時段寫進每一站（slot），隨行程一起傳。'],
+ ['加入地點要開兩層對話框','＋行程 → 對話框 → 下拉選日期 → 確認；日頁＋新增是一長串 select。','日期晶片一點完成；＋加入用可搜尋、依距離排序的面板。'],
+ ['離線與待辦散落','字型與地圖磚靠網路，無快取；「待確認」的住宿、航班散在不同頁的小字裡。','Service Worker 快取；待決事項集中在今天頁。']
+];
+$('probs').innerHTML=probs.map(p=>`<div class="prob"><h4>${esc(p[0])}</h4><div class="a"><span>現在</span><span>${esc(p[1])}</span><span>改成</span><span>${esc(p[2])}</span></div></div>`).join('');
+
+const moves=[['右下輪盤 · 行程／住宿','行程分頁'],['右下輪盤 · 美食／地圖、左下 ▢ 收藏','地點分頁'],['右下輪盤 · 投票、左下 ○ 討論','同行分頁'],['左下 ⬡ 設定','同行 › 我 ⚙'],['頂部日期列＋左右滑頁','行程分頁內（保留）'],['「開啟網站時顯示」設定','今天頁自動判斷，可移除']];
+$('moves').innerHTML=moves.map(m=>`<span class="o">${esc(m[0])}</span><span class="ar">→</span><b>${esc(m[1])}</b>`).join('');
+
+const gest=[['點分頁','底部分頁列','切換主要區塊；再點一次目前分頁＝捲回頂端'],['左右滑','行程日頁','前一天／後一天（現有）'],['按住右下角轉動','行程頁','輪盤選日期，放開跳過去；滑回圓心取消'],['長按一站','日頁','出現拖曳把手，可換順序或拖過餐期線換時段'],['向左滑一站','日頁','露出「移除」，放開後 toast 可復原'],['上下拖面板把手','地點、加入面板','收合／半開／全開三段'],['從左緣右滑','任何子畫面','返回（現有抽屜已支援，擴大到全部）'],['Esc／返回鍵','桌機、Android','關閉面板，再按一次回上一頁']];
+$('gest').innerHTML=gest.map(g=>`<tr>${g.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+const perday=[['日 10',3],['一 11',2],['二 12',4],['三 13',1],['四 14',0],['五 15',0]];
+$('perday').innerHTML=perday.map(([d,n])=>`<div style="display:grid;grid-template-columns:42px 1fr 14px;gap:6px;align-items:center;font-size:10.5px;margin:2px 0"><span>${d}</span><div class="bar" style="margin:0">${n?`<i style="width:${n*25}%"></i>`:''}</div><span style="${n?'':'color:var(--hot)'}">${n}</span></div>`).join('');
+
+const wk=[['日','10',[['三明治'],['道頓堀','s'],'|',['豬排']]],['一','11',[['洋食'],'|',['藍天大廈','s']]],['二','12',[['月盜'],'|',['大阪城','s'],['PARCO','s'],['熱巧克力']]],['三','13',[['通天閣','s']]],['四','14',[['＋','e']]],['五','15',[['＋','e']]],['六','16',[['機場','ex']]]];
+$('week').innerHTML=wk.map(([w,d])=>`<div class="h ${d==='12'?'td':''}">${w}<b>${d}</b></div>`).join('')+wk.map(([,,xs])=>`<div class="col">${xs.map(x=>x==='|'?'<div class="cut"></div>':`<div class="p ${x[1]||''}">${esc(x[0])}</div>`).join('')}</div>`).join('');
+
+const votes=[['大阪とんかつ',4],['Grill Lamp-tei',2],['Dekasan sandwich',1],['月盜',1],['Melt Chocolate',0]];
+$('votes').innerHTML=votes.map(([n,s])=>`<div class="mini" style="display:grid;grid-template-columns:1fr 60px 16px;gap:6px;align-items:center"><span>${esc(n)}</span><div class="bar" style="margin:0"><i style="width:${s/4*100}%"></i></div><b class="num">${s}</b></div>`).join('');
+
+const flows=[
+ ['朋友第一次打開分享連結',['點朋友傳來的連結','輸入暱稱（一欄）','看合併預覽，按「合併」','落在今天頁，看到倒數與待決事項']],
+ ['出發前排滿一天',['行程 › 點空白的 D5','點「＋ 加入」','面板預設「附近」，點一家','拖到午餐線下方，完成']],
+ ['四人投票排餐',['地點詳情裡點想吃／必吃','同行 › 點虛線頭像傳票單','三人各自傳回、各點一次合併','看排餐建議，套用到行程']],
+ ['旅途中去下一站',['打開 App 就是今天頁','點「導航 ↗」到 Google Maps','到了點「打勾」','卡片換成下一站']],
+ ['臨時改變（排隊太長、店休）',['下一站卡點「換一個」','看 1 km 內同類收藏','點一家「替換這站」','toast 可復原']],
+ ['回程日去機場',['打開 App 自動是機場時程','看「最晚出發」倒數','導航到臨空城或直接機場','11:15 前提醒離開 Outlet']]
+];
+$('flowbox').innerHTML=flows.map(([t,s])=>`<div class="flow"><h3>${esc(t)}</h3><div class="steps">${s.map(x=>`<div><b>${esc(x)}</b></div>`).join('')}</div></div>`).join('');
+
+const states=[['空的一天','行程日頁','「D5 還沒有安排」＋兩個按鈕：從附近收藏挑、套用草案'],['沒有結果','地點搜尋與篩選','「沒有符合的地點」＋列出目前的篩選條件，每個可單獨移除'],['還沒有人交票','同行','四個虛線頭像＋「傳我的票單」主按鈕'],['離線','全站','頂部細灰條；導航按鈕改成複製地址；變更照常存在本機'],['地圖載入失敗','地點、行程地圖','保留灰底與點位，面板寫「底圖載入失敗，清單照常可用」（現有文字保留）'],['連結壞掉或過舊','收到分享','「這個連結讀不出來」＋請對方重傳；不改動任何本機資料'],['儲存空間不足','全站','沿用現有 toast，並在 我 ⚙ 顯示「清除舊的待確認連結」']];
+$('statebox').innerHTML=states.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+/* 實際收藏位置（市中心範圍），顏色沿用 atlas.js 的 10 類 */
+const tones=['#b32864','#d35400','#7847b2','#9b1c1c','#5f7a1a','#a87600','#91552e','#176ac0','#08795c','#64748b'];
+const pts=[[34.6748,135.4963,3],[34.6646,135.5036,0],[34.6747,135.4973,0],[34.6975,135.4965,8],[34.664,135.5061,1],[34.6461,135.5135,7],[34.6759,135.5023,6],[34.7033,135.5115,1],[34.6842,135.5147,0],[34.6741,135.4963,1],[34.6972,135.5351,0],[34.6449,135.4952,0],[34.6589,135.5105,9],[34.6626,135.496,9],[34.6623,135.5058,4],[34.6521,135.5057,5],[34.6665,135.502,3],[34.667,135.5051,7],[34.7027,135.5028,7],[34.652,135.5059,0],[34.7035,135.5113,6],[34.6759,135.5022,4],[34.6697,135.4987,1],[34.6457,135.507,6],[34.6456,135.4997,4],[34.6454,135.5017,1],[34.6683,135.5053,3],[34.6648,135.5043,3],[34.6964,135.4869,5],[34.6875,135.509,2],[34.6668,135.5017,0],[34.6455,135.4976,6],[34.6883,135.509,6],[34.6777,135.5066,6],[34.6722,135.4978,4],[34.6772,135.5035,1],[34.6877,135.4999,0],[34.6804,135.4967,4],[34.6363,135.4826,2],[34.698,135.497,3],[34.6651,135.5301,3],[34.6715,135.4946,2],[34.6421,135.4962,3],[34.6381,135.4963,0],[34.6559,135.4967,0],[34.689,135.5039,7],[34.6731,135.5008,1],[34.7032,135.4981,1],[34.7035,135.4996,7],[34.6456,135.5397,4],[34.6702,135.5014,2],[34.6727,135.5034,3],[34.6498,135.5061,7],[34.6689,135.5012,5],[34.6659,135.5299,4],[34.6652,135.502,0],[34.6637,135.5049,5],[34.6456,135.5049,0],[34.7083,135.5033,4],[34.6655,135.5294,6],[34.6716,135.5032,0],[34.6764,135.4718,3],[34.677,135.4704,6],[34.6459,135.494,0],[34.6447,135.4965,5],[34.6453,135.4953,0],[34.6735,135.5172,1],[34.6487,135.5192,1],[34.6601,135.5048,8],[34.6347,135.5201,7],[34.6396,135.518,1],[34.6439,135.4942,1],[34.6727,135.4971,5],[34.6678,135.4937,4],[34.6624,135.5015,6],[34.6628,135.5048,1],[34.7089,135.5047,6],[34.6775,135.5016,5],[34.6806,135.5185,1],[34.701,135.4978,7],[34.666,135.4996,0],[34.6479,135.505,0],[34.6719,135.5009,5],[34.6663,135.5049,0],[34.6562,135.4974,0],[34.6671,135.5131,0],[34.6869,135.4994,1],[34.6732,135.5054,4],[34.686,135.4997,1],[34.6693,135.4984,1],[34.692,135.5466,3],[34.688,135.5168,5],[34.6697,135.5119,6],[34.6627,135.5039,3],[34.6573,135.5002,2],[34.6667,135.5051,3],[34.6653,135.5042,0],[34.6663,135.5017,0],[34.6673,135.5045,0],[34.6688,135.5017,0],[34.7031,135.4954,7],[34.664,135.5034,1],[34.7051,135.5019,0],[34.7059,135.5116,0],[34.6585,135.4956,9],[34.6814,135.495,5],[34.7076,135.5105,4],[34.6971,135.5116,4],[34.7025,135.5115,2],[34.6678,135.5014,2],[34.6703,135.4986,2],[34.7078,135.5044,2],[34.6717,135.5012,2],[34.6671,135.5024,2],[34.6666,135.5013,2],[34.6712,135.5059,0],[34.6711,135.4963,2],[34.7029,135.4951,1],[34.709,135.5295,5],[34.7023,135.5023,0],[34.6665,135.5019,4],[34.7041,135.4963,2],[34.6806,135.4707,8],[34.7107,135.4994,3]];
+const hotel=[34.6552,135.5037];
+function plot(svg,w,h,box,hl){
+ const [la0,la1,ln0,ln1]=box,x=l=>(l-ln0)/(ln1-ln0)*w,y=l=>(la1-l)/(la1-la0)*h;
+ svg.innerHTML=pts.map(([la,ln,k])=>`<circle cx="${x(ln).toFixed(1)}" cy="${y(la).toFixed(1)}" r="4.2" fill="${tones[k]}" stroke="#fff" stroke-width="1.2"/>`).join('')
+  +`<g transform="translate(${x(hotel[1]).toFixed(1)} ${y(hotel[0]).toFixed(1)})"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="#111113"/><text y="4" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">住宿</text></g>`
+  +(hl?`<g transform="translate(${x(hl[1]).toFixed(1)} ${y(hl[0]).toFixed(1)})"><circle r="11" fill="none" stroke="var(--hot)" stroke-width="3"/><circle r="5" fill="var(--hot)"/></g>`:'');
+}
+plot($('pins'),250,250,[34.630,34.712,135.470,135.545]);
+plot($('pins2'),250,150,[34.690,34.716,135.490,135.535],[34.7033,135.5115]);
+}
+</script>
+</body>
+</html>
