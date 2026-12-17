@@ -176,10 +176,13 @@ function mountTrip(){
   if(b.dataset.stop)focus(all.flat().find(s=>s.key===b.dataset.stop))
   else if(b.dataset.pick)pick(+b.dataset.pick)
  })
- root.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||sheet.dataset.state===peek())return
+ // Esc：先收合面板；焦點不在地圖內（例如按鈕重畫後）也一樣
+ const onKey=e=>{
+  if(e.key!=='Escape'||!root.isConnected||document.querySelector('#modal[open]')||sheet.dataset.state===peek())return
   e.stopPropagation();state(peek());toggle.focus()
- })
+ }
+ document.addEventListener('keydown',onKey,true)
+
  let y0=null
  sheet.addEventListener('touchstart',e=>{y0=e.target.closest('.amatches,.tstrip')&&(box.scrollTop>0||e.target.closest('.tstrip'))?null:e.touches[0].clientY},{passive:true})
  sheet.addEventListener('touchend',e=>{
@@ -209,8 +212,8 @@ function mountTrip(){
   observer.observe(map.getContainer())
   const relayout=()=>{state(peek());map.invalidateSize({pan:false})}
   wide.addEventListener('change',relayout)
-  disposeAtlas=()=>{observer.disconnect();wide.removeEventListener('change',relayout);map.remove();disposeAtlas=()=>{}}
- }else $('#osakaMap').hidden=true
+  disposeAtlas=()=>{document.removeEventListener('keydown',onKey,true);observer.disconnect();wide.removeEventListener('change',relayout);map.remove();disposeAtlas=()=>{}}
+ }else{$('#osakaMap').hidden=true;disposeAtlas=()=>{document.removeEventListener('keydown',onKey,true);disposeAtlas=()=>{}}}
  pick(tripDay)
  if(asked)focus(asked)
 }
