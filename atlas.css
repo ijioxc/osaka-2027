@@ -3,40 +3,136 @@
 .mapSwitch button{background:none;border:none;text-align:left;font-size:16px;font-weight:650;color:var(--mute);padding:7px 0;border-bottom:2px solid transparent}
 .mapSwitch [aria-pressed=true]{color:var(--fg);border-color:var(--hot)}
 
-/* 地圖頁：收藏地圖與行程路線共用網站的顏色與符號（--bg、--fg、--mute、--line、--hot），跟著網站切換深淺色 */
+/* 收藏地圖：全螢幕，介面浮在地圖上 */
 #stage:has(#atlas){max-width:none}
-#stage:has(#atlas) #home,#drawer:has(#atlas)>.top,#dbody:has(#atlas) .mapSwitch{display:none}
+#stage:has(#atlas) #home,#drawer:has(#atlas)>.top,#dbody:has(#atlas) .mapSwitch button:first-child{display:none}
 #drawer:has(#atlas),#dbody:has(#atlas),#atlas,#osakaMap{position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;border-radius:0;max-width:none}
 #drawer:has(#atlas){clip-path:none;touch-action:auto}
 #dbody:has(#atlas){overflow:hidden}
-#atlas{--thead:138px;--edge:max(12px,env(safe-area-inset-left));--base:max(12px,env(safe-area-inset-bottom));color:var(--fg);font-size:15px}
-#atlas.trip{--thead:116px}
-#osakaMap{background:var(--bg);isolation:isolate;touch-action:none}
+#atlas{--edge:max(12px,env(safe-area-inset-left));--base:max(12px,env(safe-area-inset-bottom));--ink:#1d2624;--sub:#59625f;--rule:#e4e8e6;--soft:#f1f3f2;--accent:#b1390b;--lift:0 1px 2px #12242b1f,0 4px 16px #12242b1c;color:var(--ink);color-scheme:light;font-size:15px}
+#osakaMap{background:#eef0ef;isolation:isolate;touch-action:none}
 #osakaMap .leaflet-tile-pane{filter:grayscale(1) brightness(1.13) contrast(.68) brightness(1.12)}
-:root[data-theme="dark"] #osakaMap .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(.82)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #osakaMap .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(.82)}}
-#osakaMap .leaflet-control-attribution{font-size:10px;background:var(--veil);color:var(--mute)}
-#atlas :focus-visible{outline:2px solid var(--hot);outline-offset:2px}
-#dbody #atlas button{color:var(--fg);text-decoration:none;font-family:inherit}
+#osakaMap .leaflet-control-attribution{font-size:10px;background:#ffffffb8}
+#atlas :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#dbody #atlas button{color:var(--ink);text-decoration:none;font-family:inherit}
 
-/* 上方：標題列、搜尋與分類（收藏）或週列（行程） */
-.ahead{position:absolute;z-index:3;left:0;right:0;top:0;height:calc(var(--thead) + env(safe-area-inset-top));box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
-.ahead>*{max-width:520px;margin-left:auto;margin-right:auto}
-.ttop{display:flex;justify-content:space-between;align-items:center;height:22px;font-size:13px;color:var(--mute)}
-#dbody #atlas .aback{display:block;border:0;background:none;padding:4px 0;font-size:13px;color:var(--mute)}
-.afilter{display:flex;align-items:center;gap:8px;height:40px;margin-top:8px;padding:0 4px 0 12px;box-sizing:border-box;background:var(--disc);border:1px solid var(--line);border-radius:12px;color:var(--mute)}
-.afilter>svg{flex:none;width:18px;height:18px}
-#atlas .afilter input{flex:1;width:0;min-width:0;height:100%;border:0;background:none;font:inherit;font-size:16px;color:var(--fg);padding:0;outline:none}
-#atlas .afilter input::placeholder{color:var(--mute)}
-#atlas .afilter select{flex:none;width:auto;height:26px;border:0;border-left:1px solid var(--line);background:none;color:var(--fg);font:13px var(--sans);padding:0 4px 0 10px;border-radius:0}
-.akinds{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin-top:4px;height:38px}
+/* 上方：搜尋列與分類 */
+.ahead{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:var(--edge);right:var(--edge);pointer-events:none}
+.ahead>*{pointer-events:auto}
+.afilter{display:flex;align-items:center;height:48px;background:#fff;border-radius:24px;box-shadow:var(--lift);padding:0 8px 0 2px}
+#dbody #atlas .aback{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;flex:none}
+#atlas .aback svg{width:22px;height:22px}
+#atlas .afilter input{flex:1;width:0;min-width:0;height:100%;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);padding:0 4px;outline:none}
+#atlas .afilter input::placeholder{color:#6b7472}
+#atlas .afilter select{flex:none;width:auto;height:30px;border:0;border-left:1px solid var(--rule);background:none;color:var(--ink);font:inherit;font-size:14px;line-height:30px;padding:0 2px 0 10px;border-radius:0}
+.akinds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px var(--edge) 10px;margin:0 calc(-1*var(--edge))}
 .akinds::-webkit-scrollbar{display:none}
-#dbody #atlas .akinds button{flex:none;display:flex;align-items:baseline;gap:4px;border:0;border-bottom:2px solid transparent;background:none;padding:9px 0 6px;font-size:14px;white-space:nowrap}
-.akinds em{font:11px var(--mono);font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
-#dbody #atlas .akinds button[aria-pressed=true]{font-weight:700;border-bottom-color:var(--hot)}
-#atlas .akinds [aria-pressed=true] em{color:var(--hot)}
-#dbody #atlas .akinds button:disabled{color:var(--dim)}
-#dbody #atlas .akinds button:disabled em{color:var(--dim)}
+#dbody #atlas .akinds button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 5px;border:0;border-radius:18px;background:#fff;box-shadow:var(--lift);font-size:14px;font-weight:600;white-space:nowrap}
+.akinds em{font-style:normal;font-weight:500;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#dbody #atlas .akinds button[aria-pressed=true]{background:var(--tone);color:#fff}
+#atlas .akinds [aria-pressed=true] em{color:#fffc}
+#atlas .akinds [aria-pressed=true] i{background:#ffffff2e}
+#dbody #atlas .akinds button:disabled{opacity:.45}
+#atlas i{display:grid;place-items:center;background:var(--tone);color:#fff;border-radius:50%;width:26px;height:26px;flex:none}
+#atlas i svg{width:16px;height:16px}
+
+/* 地圖標記：選定的地點放大並加外圈 */
+#atlas .apin{pointer-events:none}
+#atlas .apin i{width:32px;height:32px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 2px 5px #10293454;pointer-events:auto;transform:scale(var(--pin-scale,1));transition:transform .15s}
+#atlas .apin i svg{width:18px;height:18px}
+#atlas .apin:hover i,#atlas .apin:focus i{transform:scale(calc(var(--pin-scale,1) * 1.15))}
+#atlas .apin.on{z-index:1000!important}
+#atlas .apin.on i{transform:translateY(-6px) scale(1.3);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--tone),0 8px 14px #10293466}
+
+/* 右下：定位與縮放 */
+#osakaMap .atools{display:flex;flex-direction:column;gap:8px;margin:0 var(--edge) calc(var(--base) + 84px) 0;transition:opacity .2s}
+#dbody #atlas .atools button{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:var(--lift);display:grid;place-items:center;font-size:22px;line-height:1}
+#atlas .atools svg{width:22px;height:22px}
+#dbody #atlas .atools .on{color:#1a73e8}
+#atlas .atools .busy svg{animation:aspin 1s linear infinite}
+@keyframes aspin{to{transform:rotate(1turn)}}
+@media(pointer:coarse){#atlas .atools [data-z]{display:none}}
+
+/* 下方面板：peek 摘要、list 清單、card 選定地點 */
+.asheet{position:absolute;z-index:4;left:var(--edge);right:var(--edge);bottom:var(--base);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:20px;box-shadow:var(--lift);max-height:calc(100% - 130px - env(safe-area-inset-top))}
+.agrip{flex:none;width:36px;height:4px;border-radius:2px;background:#d3d8d6;margin:8px auto 0}
+.astatus{flex:none;display:flex;align-items:center;padding:0 10px 0 2px}
+#dbody #atlas .alist{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;padding:4px 12px 12px;text-align:left}
+.alist b{font-size:16px;font-weight:700}
+.alist small{font-size:12px;color:var(--sub)}
+#dbody #atlas .areset{flex:none;border:0;background:var(--soft);color:var(--accent);border-radius:16px;height:32px;padding:0 12px;font-size:13px;font-weight:650;white-space:nowrap}
+.amatches{display:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--rule);padding:0 4px 0 16px}
+.asheet[data-state=list] .amatches{display:block;height:min(52dvh,440px)}
+.asheet[data-state=card] .astatus{display:none}
+.arow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rule)}
+#dbody #atlas .arow button{flex:1;min-width:0;border:0;background:none;padding:11px 0;text-align:left}
+.arow button span{display:block;font-size:15px;font-weight:650;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.arow.chosen span{color:var(--accent)}
+#atlas .arow a{flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--accent);text-decoration:none;font-size:16px}
+.aempty{padding:20px 12px 24px 0;color:var(--sub);font-size:14px;line-height:1.7}
+#dbody #atlas .aempty button{border:0;background:none;color:var(--accent);font-weight:650;padding:0;text-decoration:underline}
+
+/* 地點卡片 */
+.acard{padding:6px 16px 16px}
+.ctitle{display:flex;align-items:flex-start;gap:12px;margin-top:4px}
+.ctitle>div{flex:1;min-width:0}
+.ctitle strong{display:block;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.ctitle small{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+#atlas .ctitle>i{width:40px;height:40px}
+#atlas .ctitle>i svg{width:22px;height:22px}
+#dbody #atlas .cclose{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--soft);margin:-2px -4px 0 0}
+#atlas .cclose svg{width:18px;height:18px}
+.ctags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.ctags span{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--soft);color:var(--sub)}
+.ctags span[style]{background:color-mix(in srgb,var(--tone) 12%,#fff);color:var(--tone);font-weight:650}
+.cact{display:flex;gap:8px}
+#atlas .cact a{flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:22px;border:1px solid var(--rule);color:var(--ink);font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
+#atlas .cact a.primary{flex:1.4;background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 切換到行程與住宿 */
+#dbody:has(#atlas) .mapSwitch{position:absolute;z-index:3;margin:0;left:var(--edge,12px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px)}
+#dbody:has(#atlas) .mapSwitch button{display:flex;align-items:center;height:40px;padding:0 14px;border:0;border-radius:20px;background:#fff;box-shadow:0 1px 2px #12242b1f,0 4px 16px #12242b1c;color:#1d2624;font-size:13px;font-weight:650}
+
+@media(max-width:739px){
+ #dbody:has(.asheet:not([data-state=peek])) .mapSwitch,#atlas:has(.asheet:not([data-state=peek])) .atools{opacity:0;pointer-events:none}
+}
+@media(min-width:740px){
+ .ahead{right:auto;width:calc(100% - 2*var(--edge) - 150px)}
+ .afilter{width:400px;box-sizing:border-box}
+ .akinds{margin:0 -150px 0 0;padding:10px 0}
+ .asheet{top:calc(126px + env(safe-area-inset-top));bottom:16px;right:auto;width:400px;max-height:none}
+ .agrip{display:none}
+ .asheet .amatches,.asheet[data-state=list] .amatches{display:block;height:auto}
+ .asheet[data-state=card] .astatus{display:flex}
+ .acard{order:-1;border-bottom:1px solid var(--rule);padding-top:12px}
+ #osakaMap .atools{margin-bottom:24px}
+ #dbody:has(#atlas) .mapSwitch{left:auto;bottom:auto;right:18px;top:calc(10px + env(safe-area-inset-top))}
+}
+@media(max-height:520px) and (max-width:1000px){
+ .asheet[data-state=list] .amatches{height:40dvh}
+}
+
+/* 住宿標記：深色膠囊，永遠顯示 */
+#atlas .ahome{pointer-events:none}
+#atlas .ahome span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 3px;border-radius:17px;background:#1d2624;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 3px 8px #10293466;transform:translate(-17px,-50%);pointer-events:auto;cursor:pointer;transition:transform .15s}
+#atlas .ahome b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#1d2624}
+#atlas .ahome svg{width:18px;height:18px}
+#atlas .ahome.on span{transform:translate(-17px,-50%) scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 5px #1d2624,0 8px 14px #10293466}
+#atlas .ctitle>i.ihotel{background:#1d2624}
+#atlas .ctags .thotel{background:#1d2624;color:#fff;font-weight:650}
+
+/* 行程地圖：沿用網站的顏色與符號（--bg、--fg、--mute、--line、--hot），跟著網站切換深淺色 */
+#atlas.trip{--thead:116px;--ink:var(--fg);--sub:var(--mute);--rule:var(--line);--soft:var(--hub);--accent:var(--hot);color:var(--fg);color-scheme:normal}
+#dbody:has(#atlas.trip) .mapSwitch{display:none}
+#atlas.trip #osakaMap{background:var(--bg)}
+#atlas.trip #osakaMap .leaflet-control-attribution{background:var(--veil);color:var(--mute)}
+:root[data-theme="dark"] #atlas.trip .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(.82)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #atlas.trip .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(.82)}}
+#atlas.trip .ahead{left:0;right:0;top:0;height:calc(var(--thead) + env(safe-area-inset-top));box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line);pointer-events:auto}
+#atlas.trip .ahead>*{max-width:520px;margin-left:auto;margin-right:auto}
+.ttop{display:flex;justify-content:space-between;align-items:center;height:22px;font-size:13px;color:var(--mute)}
+#dbody #atlas.trip .aback{display:block;width:auto;height:auto;padding:4px 0;border-radius:0;font-size:13px;color:var(--mute)}
 .tweek{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:8px;text-align:center}
 #dbody #atlas .tweek button{border:0;background:none;padding:2px 0;display:grid;justify-items:center;gap:1px;font-size:15px;line-height:1.3;color:var(--fg)}
 .tweek small{font:11px/1.3 var(--mono);font-variant-numeric:tabular-nums}
@@ -44,23 +140,7 @@
 #dbody #atlas .tweek .empty{color:var(--dim)}
 #dbody #atlas .tweek [aria-pressed=true]{color:var(--hot);font-weight:700}
 .tsub{margin-top:6px;text-align:center;font:11px/1.3 var(--mono);letter-spacing:.04em;color:var(--mute)}
-
-/* 收藏標記：○ 美食、■ 景點與購物，裡面是分類圖示；選定的地點變橘色 */
-#atlas .amk{display:grid;place-items:center;flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid var(--fg);background:var(--bg);color:var(--fg)}
-#atlas .amk.sq{border-radius:0;background:var(--fg);color:var(--bg)}
-#atlas .amk svg{width:15px;height:15px}
-#atlas .apin{pointer-events:none}
-#atlas .apin .amk{pointer-events:auto;cursor:pointer;transform:scale(var(--pin-scale,1));transition:transform .15s,opacity .15s}
-#atlas .apin:hover .amk{transform:scale(calc(var(--pin-scale,1) * 1.15))}
-#atlas .apin.on{z-index:1000!important}
-#atlas .apin.on .amk{transform:scale(1.25);border-color:var(--hot);color:var(--hot);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hot)}
-#atlas .apin.on .amk.sq{background:var(--hot);color:var(--bg)}
-#atlas.picking .apin:not(.on) .amk{opacity:.45}
-#atlas .ahome .thome{width:auto;gap:4px;padding:0 12px 0 10px;white-space:nowrap;box-shadow:0 0 0 2px var(--bg)}
-#atlas .ahome .thome b{font-size:13px;font-weight:700}
-#atlas .ahome .thome{display:flex}
-
-/* 行程符號：○ 美食、■ 景點、虛線 ○ 未定位、黑色膠囊是住宿 */
+/* 符號：○ 美食、■ 景點、虛線 ○ 未定位、黑色膠囊是住宿 */
 .tmk{position:relative;z-index:1;display:block;flex:none;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2.5px solid var(--fg);background:var(--bg)}
 .tmk.sq{width:13px;height:13px;margin:1.5px;border:0;border-radius:0;background:var(--fg)}
 .tmk.off{border:2px dashed var(--dim);background:none}
@@ -82,26 +162,19 @@
 #atlas .tpin.on .thome{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hot)}
 #atlas .tline{stroke:var(--fg)}#atlas .tline.all{stroke-opacity:.55}
 #atlas .tcase{stroke:var(--bg);stroke-opacity:.85}
-
-/* 右上：住宿、定位或整條路線、縮放 */
-#osakaMap .atools{display:flex;flex-direction:column;gap:8px;margin:calc(var(--thead) + env(safe-area-inset-top) + 12px) var(--edge) 0 0;transition:opacity .2s}
-#dbody #atlas .atools button{width:40px;height:40px;padding:0;border-radius:50%;background:var(--disc);color:var(--fg);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;line-height:1}
-#atlas .atools svg{width:20px;height:20px}
-#dbody #atlas .atools .on{color:#1a73e8}
-#atlas .atools .busy svg{animation:aspin 1s linear infinite}
-@keyframes aspin{to{transform:rotate(1turn)}}
-@media(pointer:coarse){#atlas .atools [data-z]{display:none}}
-
-/* 下方面板：peek 摘要、list 清單、card 選定地點；桌面是左側面板 */
-.asheet{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;flex-direction:column;overflow:hidden;border-radius:22px 22px 0 0;background:var(--disc);border-top:1px solid var(--line);padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));max-height:calc(100% - var(--thead) - 24px - env(safe-area-inset-top))}
-.agrip{flex:none;width:36px;height:4px;border-radius:2px;background:var(--rail);margin:8px auto 0}
-.tsum{flex:none;padding-top:10px}
+#atlas.trip #osakaMap .atools{margin:calc(var(--thead) + env(safe-area-inset-top) + 12px) var(--edge) 0 0}
+#dbody #atlas.trip .atools button{width:40px;height:40px;background:var(--disc);color:var(--fg);box-shadow:none;border:1px solid var(--line);font-size:20px}
+#atlas.trip .atools svg{width:20px;height:20px}
+/* 下方面板：摘要、站點線、清單與動作列 */
+#atlas.trip .asheet{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;background:var(--disc);border-top:1px solid var(--line);box-shadow:none;padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));max-height:calc(100% - var(--thead) - 24px - env(safe-area-inset-top))}
+#atlas.trip .agrip{background:var(--rail)}
+.tsum{padding-top:10px}
 .tmeta{display:flex;align-items:center;gap:10px;font:12px/1.3 var(--mono);color:var(--mute);min-height:30px}
-#atlas .tmeta i{display:block;width:1px;height:14px;background:var(--line)}
+#atlas .tmeta i{display:block;width:1px;height:14px;border-radius:0;background:var(--line)}
 .tmeta .hot{color:var(--hot)}
-#atlas .tsum h2,#atlas .tname{font-size:22px;font-weight:700;line-height:1.3;margin:6px 0 0;text-wrap:balance}
-#atlas .tname{font-size:26px;overflow-wrap:anywhere}
-.tdesc{margin:4px 0 0;font-size:14px;color:var(--mute)}
+#atlas.trip .tsum h2,#atlas.trip .tname{font-size:22px;font-weight:700;line-height:1.3;margin:6px 0 0;text-wrap:balance}
+#atlas.trip .tname{font-size:26px;overflow-wrap:anywhere}
+.tdesc{margin-top:4px;font-size:14px;color:var(--mute)}
 .tstrip{display:grid;grid-template-columns:repeat(var(--n),minmax(64px,1fr));margin:18px -16px 0;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}
 .tstrip::-webkit-scrollbar{display:none}
 .tstrip>*{position:relative;display:grid;justify-items:center;align-content:start;gap:8px}
@@ -117,56 +190,59 @@
 .trows b{font-family:var(--mono);font-size:12px;margin-right:6px}
 .trows button span:last-child{flex:none;font:12px var(--mono);color:var(--mute)}
 #dbody #atlas .trows button:disabled{color:var(--dim)}
-.tacts{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px;border-top:1px solid var(--line)}
+.tacts{display:flex;justify-content:space-between;align-items:center;margin-top:14px;border-top:1px solid var(--line)}
 #dbody #atlas .tacts button,#atlas .tacts a{border:0;background:none;padding:12px 0;font-size:14px;color:var(--fg);text-decoration:none}
-#atlas .tacts .aroute,#dbody #atlas .tacts .areset{color:var(--hot)}
-#atlas .tacts [hidden]{display:none}
-.amatches{display:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line);margin-top:12px}
-.asheet[data-state=list] .amatches{display:block;height:min(52dvh,440px)}
-.arow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
-#atlas .arow .amk{width:24px;height:24px}
-#atlas .arow .amk svg{width:13px;height:13px}
-#atlas .arow .tmk{margin-left:2px}
-#dbody #atlas .arow button{flex:1;min-width:0;border:0;background:none;padding:11px 0;text-align:left}
-.arow button span{display:block;font-size:15px;font-weight:650;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.arow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-.arow.chosen span{color:var(--hot)}
-#atlas .arow a{flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--mute);text-decoration:none;font-size:16px}
+#atlas .tacts .aroute{color:var(--hot)}
+#dbody #atlas .tacts .alist{flex:none;display:block;width:auto;height:auto;margin:0;border-radius:0;background:none;font-weight:400}
+.tacts{gap:16px}
+#atlas .tacts .aroute[hidden]{display:none}
+#atlas.trip .amatches{padding:0;border-top:1px solid var(--line);margin-top:12px}
+#atlas.trip .arow .tmk{margin-left:2px}
 .arow em{font:12px var(--mono);font-style:normal;color:var(--mute);margin-right:6px}
 .arow.isdone span{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
 .tday{display:flex;align-items:baseline;gap:8px;margin:14px 0 0}
 #dbody #atlas .tday button{border:0;background:none;padding:4px 0;font-size:13px;font-weight:700}
 .tday small{font:11px var(--mono);color:var(--mute)}
-.aempty{padding:20px 0 24px;color:var(--mute);font-size:14px;line-height:1.7}
-#dbody #atlas .aempty button{border:0;background:none;color:var(--hot);padding:0;text-decoration:underline}
-
-/* 地點卡片 */
-.acard{flex:none;padding:10px 0 4px}
-#dbody #atlas .cclose{display:block;border:0;margin:0 0 0 auto;padding:6px 0;background:none;font:13px var(--sans);color:var(--mute)}
-#atlas .rows{gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-#atlas .rows span:last-child{overflow-wrap:anywhere;text-align:right}
-.cact{display:flex;gap:8px;margin-top:16px}
-#atlas .cact a{flex:1;display:flex;align-items:center;justify-content:center;height:48px;border-radius:14px;border:1px solid var(--line);color:var(--fg);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
-#atlas .cact a.primary{flex:1.4;background:var(--fg);border-color:var(--fg);color:var(--bg)}
+#atlas.trip .acard{padding:10px 0 4px}
+#dbody #atlas.trip .cclose{display:block;width:auto;height:auto;margin:0 0 0 auto;padding:6px 0;border-radius:0;background:none;font:13px var(--sans);color:var(--mute)}
+#atlas.trip .rows{gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#atlas.trip .rows span:last-child{overflow-wrap:anywhere}
+#atlas.trip .cact{margin-top:16px}
+#atlas.trip .cact a{height:48px;border-radius:14px;font-weight:600;border-color:var(--line);color:var(--fg)}
+#atlas.trip .cact a.primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .cnav{display:flex;justify-content:space-between;gap:12px;margin-top:4px}
 #dbody #atlas .cnav button{border:0;background:none;padding:12px 0;font-size:13px;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dbody #atlas .cnav button:disabled{color:var(--dim)}
 .asheet[data-state=card] .tsum,.asheet[data-state=card] .tacts{display:none}
-
-@media(max-width:739px){
- .asheet[data-state=list] .tsum h2,.asheet[data-state=list] .tsum .tdesc,.asheet[data-state=list] .tstrip,.asheet[data-state=list] .trows{display:none}
- #atlas:has(.asheet[data-state=list]) .atools{opacity:0;pointer-events:none}
-}
+@media(max-width:739px){.asheet[data-state=list] .tsum h2,.asheet[data-state=list] .tstrip,.asheet[data-state=list] .trows{display:none}}
 @media(min-width:740px){
- .ahead>*{max-width:400px;margin-left:0}
- .ahead>.akinds{max-width:none}
- .asheet{top:calc(var(--thead) + 12px + env(safe-area-inset-top));left:var(--edge);right:auto;bottom:16px;width:400px;border-radius:20px;border:1px solid var(--line);padding:0 16px}
- .agrip{display:none}
- .asheet .amatches,.asheet[data-state=list] .amatches{display:block;height:auto}
+ #atlas.trip .ahead{right:0;width:auto}
+ #atlas.trip .ahead>*{max-width:400px;margin-left:0}
+ #atlas.trip .asheet{top:calc(var(--thead) + 12px + env(safe-area-inset-top));left:var(--edge);right:auto;bottom:16px;width:400px;border-radius:20px;border:1px solid var(--line);padding:0 16px}
+ #atlas.trip .asheet .amatches{display:block;height:auto}
  .asheet[data-state=card] .tacts{display:flex}
- .asheet[data-state=card] .amatches{margin-top:14px}
  #dbody #atlas .tacts .alist{display:none}
 }
-@media(max-height:520px) and (max-width:1000px){
- .asheet[data-state=list] .amatches{height:40dvh}
-}
+
+/* 自己畫的示意底圖（basemap.js）：不用圖磚，淺色紙張感；深色模式跟著反轉 */
+#dbody #atlas #osakaMap.leaflet-container,#dbody #atlas .leaflet-container{background:#f3f2ee;background-image:none}
+#atlas .bm-park{fill:#e1e8d8}
+#atlas .bm-river{stroke:#d3e2ea}
+#atlas .bm-loop{stroke:#c9cdc9;fill:none}
+#atlas .bm-midosuji{stroke:#e2b2ab;fill:none}
+#atlas .bm-stn{stroke:#a9aeab;fill:#fff}
+#atlas .bm-label span{position:absolute;white-space:nowrap;pointer-events:none;font:12px/1 system-ui,"PingFang TC",sans-serif;text-shadow:0 0 3px #f3f2ee,0 0 3px #f3f2ee,0 0 3px #f3f2ee}
+#atlas .bm-label.stn span{left:7px;top:-6px;font-size:11px;color:#8b918e}
+#atlas .bm-label.stn.big span{font-size:12px;color:#5f6663;font-weight:600}
+#atlas .bm-label.water span{transform:translate(-50%,-50%);font-size:11px;font-style:italic;color:#8fb0c2;letter-spacing:.1em}
+#atlas .bm-label.area span{transform:translate(-50%,-50%);font-size:15px;font-weight:700;letter-spacing:.08em;color:#1d262433}
+#atlas .bm-far .bm-label.stn,#atlas .bm-far .bm-label.water{display:none}
+#atlas.trip .bm-label.area{display:none}
+#atlas .bm-far .bm-label.area span{font-size:12px}
+#atlas .bm-near .bm-label.area span{font-size:20px}
+:root[data-theme="dark"] #dbody #atlas.trip .leaflet-container{background:#1b1d1c}
+:root[data-theme="dark"] #atlas.trip .bm-label span{text-shadow:0 0 3px #1b1d1c,0 0 3px #1b1d1c}
+:root[data-theme="dark"] #atlas.trip .bm-park{fill:#253025}
+:root[data-theme="dark"] #atlas.trip .bm-river{stroke:#24323a}
+:root[data-theme="dark"] #atlas.trip .bm-loop{stroke:#3c403e}
+:root[data-theme="dark"] #atlas.trip .bm-label.area span{color:#ffffff30}

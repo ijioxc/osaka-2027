@@ -202,7 +202,7 @@ function mountTrip(){
    return d
   }})
   new Tools({position:'topright'}).addTo(map)
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)
+  atlasBase(map,osakaPlaces.map(([name,lat,lng,,area])=>({lat,lng,area})))
   map.on('click',()=>state(peek()))
   layer=L.layerGroup().addTo(map)
   hotel.marker=L.marker([hotel.lat,hotel.lng],{title:'住宿 · '+HOTEL.name,zIndexOffset:-500,icon:L.divIcon({html:'<span class="thome">'+atlasGlyph.bed+'</span>',className:'tpin',iconSize:null})})
