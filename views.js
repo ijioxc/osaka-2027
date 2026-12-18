@@ -118,7 +118,7 @@ function paintWeek(){
  const half=(arr,slots=size)=>`<div class="blockhalf">${Array.from({length:slots},(_,j)=>{
   const e=arr[j]
   if(!e)return '<i class="emptydot"></i>'
-  return `<button class="wb ${e.k==='ex'?'ex':''} ${e.t==='景點'?'sq':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}"><span>${safe(e.short)}</span></button>`
+  return `<button class="wb ${e.k==='ex'?'ex':''} ${e.done?'done':''}" ${eventKey(e)} aria-label="${safe(e.name)}"><span>${safe(e.short)}</span></button>`
  }).join('')}</div>`
  grid.innerHTML=parts.map(({am,pm,selected,night,dinner},idx)=>{const i=idx+1;return `<div class="wd ${i===di?'today':''}"><div class="wcol">${half(am)}<button class="midpoint ${selected?'assigned':''}" aria-label="${days[i]} 午餐 ${safe(selected?.name||'調整分隔')}" data-lunch="${i}"><span>${selected?safe(selected.short):'＋'}</span></button>${half(pm)}<button class="midpoint ${dinner?'assigned':''}" aria-label="${days[i]} 晚餐 ${safe(dinner?.name||'調整分隔')}" data-dinner="${i}"><span>${dinner?safe(dinner.short):'＋'}</span></button>${night.length?half(night,nightSize):`<button class="nightSlot" aria-label="${days[i]} 新增晚上行程" data-night="${i}">＋</button>`}</div></div>`}).join('')
  grid.insertAdjacentHTML('beforeend',`<div class="wd airportColumn"><div class="wcol"><div class="blockhalf"><button class="wb" data-return><span>早餐</span></button><button class="wb" data-return><span>可選購物</span></button></div><button class="midpoint" data-return aria-label="前往機場"><span>→</span></button><div class="blockhalf"><button class="wb ex" data-return><span>起飛</span></button><i class="emptydot"></i></div><div class="afterFlight"></div><div class="afterFlight"></div></div></div>`)
