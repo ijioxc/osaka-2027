@@ -300,7 +300,7 @@ function settings(){
 const TOPS=['today','home','map','vote'],UP={plan:'home',stay:'home',food:'map',saved:'map',settings:'vote'}
 const tabOf=t=>TOPS.includes(t)?t:UP[t]||'home'
 const NAMES={today:'今天',settings:'設定',saved:'我的收藏',vote:'同行',food:'美食清單',plan:'編輯行程',map:'地點',stay:'住宿'}
-function groupPage(){return '<div class="gtop"><button data-go="settings">我 · 設定</button><button data-go="saved">我的收藏</button></div>'+ballot()}
+function groupPage(){return '<div class="gtop"><button data-go="settings">我 · 設定</button><button data-go="saved">我的收藏</button></div>'+(typeof syncBlock==='function'?syncBlock():'')+ballot()}
 function paintTabs(t){document.querySelectorAll('#tabs [data-tab]').forEach(b=>{if(b.dataset.tab===tabOf(t))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function drawer(t){
  disposeAtlas();

@@ -1,0 +1,13 @@
+{
+  "name": "osaka-2027-sync",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 execute osaka-2027-sync --local --file schema.sql",
+    "db:remote": "wrangler d1 execute osaka-2027-sync --remote --file schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

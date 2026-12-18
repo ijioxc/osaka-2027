@@ -1,0 +1,12 @@
+name = "osaka-2027-sync"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 網站的網址（逗號分隔）。只有這些來源的網頁可以呼叫 API；localhost 一律允許，方便本機測試
+ALLOWED_ORIGINS = "https://ijioxc.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "osaka-2027-sync"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

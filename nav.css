@@ -170,3 +170,12 @@ body:has(#dbody #atlas:not(.trip)) .toast{top:calc(max(12px,env(safe-area-inset-
 /* 沒有底圖時（離線、沒看過的區域）用淡格線當背景，點位與路線照常顯示 */
 #dbody .leaflet-container{background-color:var(--bg);background-image:repeating-linear-gradient(0deg,transparent 0 31px,var(--line) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,var(--line) 31px 32px)}
 .hset label{white-space:nowrap}
+
+/* 共用行程 */
+.sync{margin:4px 0 22px;padding:16px;border:1px solid var(--line);border-radius:16px}
+.sync h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:10px}
+.sync .scode{font:700 19px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--hot)}
+.sync .srow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sync .srow button{min-height:44px}
+.sync .srow input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--fg);padding:0 12px;font-size:17px;letter-spacing:.1em;text-transform:uppercase}
+.sync .mnick{margin-top:10px}

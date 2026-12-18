@@ -1,0 +1,15 @@
+-- 共用行程：一個邀請碼一份行程，rev 用來偵測同時修改
+CREATE TABLE IF NOT EXISTS trips(
+ code TEXT PRIMARY KEY,
+ doc TEXT NOT NULL,
+ rev INTEGER NOT NULL,
+ by TEXT NOT NULL DEFAULT '',
+ updated INTEGER NOT NULL,
+ created INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS members(
+ code TEXT NOT NULL,
+ nick TEXT NOT NULL,
+ seen INTEGER NOT NULL,
+ PRIMARY KEY(code,nick)
+);
