@@ -17,11 +17,13 @@ function importBallot(id,v,extra){
  if(id===data.me)return toast('這是自己的票單')
  const p=extra?JSON.parse(decodeURIComponent(extra)):{name:'',cap:0,total:0,must:[]}
  if(typeof p.name!=='string'||p.name.length>16||![p.cap,p.total].every(n=>Number.isSafeInteger(n)&&n>=0)||!Array.isArray(p.must)||!p.must.every(x=>v.includes(x)))throw Error()
- if(!data.votes[id]&&Object.keys(data.votes).length>=4)return alert('已滿四人，請先移除舊票單再開啟連結。')
- if(confirm((data.votes[id]?'更新':'加入')+(p.name||id.slice(0,5))+' 的票單？\n'+(v.map(x=>byId(x).name).join('、')||'空白票'))){
+ if(!data.votes[id]&&Object.keys(data.votes).length>=4)return toast('已滿四人，請先在同行頁移除一張舊票單，再開一次連結')
+ // 直接收下，提示列可以復原
+ const before=snap(),had=!!data.votes[id]
  data.votes[id]=[...new Set(v)]
  data.guests[id]={name:p.name,cap:p.cap,total:p.total,must:p.must}
- }
+ persist()
+ undoToast((had?'已更新 ':'已加入 ')+(p.name||id.slice(0,5))+' 的票單（'+(v.length?v.length+' 家':'空白票')+'）',()=>restore(before))
 }
 function people(){return Object.keys(data.votes).map(id=>({id,...(id===data.me?myPrefs():data.guests[id]||{})}))}
 function score(id){return people().reduce((a,p)=>a+(data.votes[p.id].includes(id)?(p.must?.includes(id)?3:1):0),0)}
@@ -74,18 +76,21 @@ document.addEventListener('click',e=>{
  data.votes[data.me]=v.filter(x=>x!==pick)
  if(!cancel){data.votes[data.me].push(pick);if(level==='1')data.must.push(pick)}
  persist();render()
- }else if(drop&&drop!==data.me&&confirm('移除這張同行票單？')){
+ }else if(drop&&drop!==data.me){
+ const before=snap(),who=data.guests[drop]?.name||drop.slice(0,5)
  delete data.guests[drop];delete data.votes[drop];persist();render()
+ undoToast('已移除 '+who+' 的票單',()=>restore(before))
  }else if(apply!=null){
  const s=optionsForGroup()[apply]
- if(!s||!confirm('將移除各天原有的五家清單店家，再排入此組合。保留其他地點，更新午晚餐時段。確定套用？'))return
+ if(!s)return
+ const before=snap()
  for(const d of days)data.plan[d]=(data.plan[d]||[]).filter(id=>!recommended.includes(id))
- for(const d of days.slice(1,4))for(const k of ['midday','dinner'])localStorage.removeItem('osaka-ui-'+k+'-'+d)
+ for(const d of days.slice(1,4))for(const k of ['midday','dinner'])slotSet(k,d,null)
  for(const [id,i,t] of s.items){
  const list=data.plan[days[i]]
  if(t==='午餐')list.unshift(id);else list.push(id)
- if(t!=='下午茶')localStorage.setItem('osaka-ui-'+(t==='午餐'?'midday':'dinner')+'-'+days[i],id)
+ if(t!=='下午茶')slotSet(t==='午餐'?'midday':'dinner',days[i],id)
  }
- persist();go('plan');toast('已更新餐點，可分享行程')
+ persist();go('plan');undoToast('已套用排餐，其他地點保留',()=>restore(before))
  }
 })

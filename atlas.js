@@ -90,6 +90,7 @@ function mountAtlas(){
    <h2 class="tname">${safe(p.name)}</h2>
    <p class="tdesc">${safe(p.area)} · ${safe(p.type)}</p>
    <div class="rows"><div><span>分類</span><span>${atlasKinds[p.kind][2]}</span></div>${window.L?'<div><span>距住宿</span><span>'+dist(hotel,p)+'</span></div>':''}${me?'<div><span>距離你</span><span>'+dist(me,p)+'</span></div>':''}</div>
+   <div class="cplan"><small>加入行程 · 點日期加入，再點一次取消</small>${dayChips(placeKey(p.cid))}</div>
    <div class="cact"><a class="primary" target="_blank" rel="noopener" href="${route(p)}">從住宿搭車前往 ↗</a><a target="_blank" rel="noopener" href="${url(p)}">Google Maps ↗</a></div>`
   open(p,16)
  }

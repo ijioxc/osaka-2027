@@ -14,6 +14,16 @@ const sights=[
 {id:'doto',name:'道頓堀',area:'難波・道頓堀',type:'景點',address:'大阪市中央区道頓堀',desc:'夜景、美食與購物',dist:1.7},
 {id:'sky',name:'梅田藍天大廈',area:'梅田・中津',type:'景點',address:'大阪市北区大淀中1-1-88',desc:'現代建築、展望景觀',dist:5.5}
 ];
+// 地點庫：places.js 的 133 筆收藏也能排進行程；與上面 5 家重複的店沿用原本的 id
+const placeTwins={'2407154566012963133':'lamp','3354122396634489111':'getsu','5566763727910966840':'chiyo','6568950670422497395':'dekasan'}
+const placeKey=cid=>placeTwins[cid]||'g'+cid
+let placePool
+function pool(){
+ if(placePool)return placePool
+ if(typeof osakaPlaces==='undefined')return []
+ return placePool=osakaPlaces.filter(p=>!placeTwins[p[3]]).map(([name,lat,lng,cid,area,type,list,kind])=>({id:'g'+cid,name,lat,lng,cid,area,type,kind,list,desc:type+' · '+list+'清單',address:'',dist:+Math.hypot((lat-HOTEL.lat)*111,(lng-HOTEL.lng)*91.5).toFixed(1)}))
+}
+const isSight=x=>sights.includes(x)||['景點','購物'].includes(x?.kind)
 const seed=raw.map(r=>({id:r[0],name:r[1],area:r[2],type:r[3],lo:r[4],hi:r[5],dist:r[6],rating:r[7],wait:r[8],desc:r[9],address:r[10],link:r[11],source:r[12]}));
 const recommended=['chiyo','getsu','lamp','dekasan','melt'];
 const days=['1/9 六','1/10 日','1/11 一','1/12 二','1/13 三','1/14 四','1/15 五'];
@@ -33,20 +43,46 @@ if(!data.lateArrival){
 }
 for(const d of days)data.plan[d] ||= []
 data.started=true
+// 午餐、晚餐分隔線原本存在 osaka-ui-*（只在這台裝置）；改存進行程，分享時一起帶走
+if(!data.slots){
+ data.slots={}
+ for(const d of days)for(const k of ['midday','dinner']){
+  let v=null;try{v=localStorage.getItem('osaka-ui-'+k+'-'+d)}catch{}
+  if(v)(data.slots[d] ||= {})[k]=v
+ }
+}
 data.votes ||= {}
 data.me ||= crypto.randomUUID()
 data.votes[data.me] ||= []
 persist()
 let tab='home',q='',category='全部',area='全部',sort='推薦',mapId='hotel',showFav=false;
+const slotGet=(k,d)=>data.slots[d]?.[k]??null
+function slotSet(k,d,v){const o=data.slots[d] ||= {};if(v==null)delete o[k];else o[k]=v;persist()}
+// 一步復原：存下行程、時段、打勾與票單，操作後的提示可以退回
+const snap=()=>JSON.stringify({plan:data.plan,slots:data.slots,checked:data.checked||{},votes:data.votes,guests:data.guests||{},must:data.must||[]})
+function restore(t){Object.assign(data,JSON.parse(t));persist();if(tab==='map'&&!atlasTrip)views.paint();else render()}
+function undoToast(msg,undo){
+ const t=$('#toast')
+ t.innerHTML=safe(msg)+' <button class="undo">復原</button>'
+ t.classList.remove('off')
+ t.querySelector('.undo').onclick=()=>{undo();t.classList.add('off');toast('已復原')}
+ clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.add('off'),4500)
+}
 const $=s=>document.querySelector(s), safe=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function persist(){try{localStorage.setItem('osaka2027-v1',JSON.stringify(data))}catch{toast('裝置儲存空間不足')}}
-const foods=()=>[...seed,...data.custom];const all=()=>[HOTEL,...foods(),...sights];const byId=id=>all().find(x=>x.id===id);const yen=n=>Math.round(n*.204);
+const foods=()=>[...seed,...data.custom];const all=()=>[HOTEL,...foods(),...sights,...pool()];const byId=id=>all().find(x=>x.id===id);const yen=n=>Math.round(n*.204);
 const price=x=>x.lo==null?'待查':x.lo===x.hi?'NT$'+yen(x.lo):'NT$'+yen(x.lo)+'–'+yen(x.hi);
-const mapURL=x=>x.id==='chiyo'?x.link:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.address||x.name)+' 日本');
-const directionURL=x=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address+' 日本')+'&destination='+encodeURIComponent((x.address||x.name)+' 日本')+'&travelmode=transit';
+const mapURL=x=>x.id==='chiyo'?x.link:x.cid?'https://www.google.com/maps?cid='+x.cid:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.address||x.name)+' 日本');
+const directionURL=x=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address+' 日本')+'&destination='+(x.lat!=null?x.lat+','+x.lng:encodeURIComponent((x.address||x.name)+' 日本'))+'&travelmode=transit';
 const srcURL=s=>{try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function toast(s){let t=$('#toast');t.textContent=s;t.classList.remove('off');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.add('off'),1800)}
-function go(t){if(t!=='map')atlasTrip=false;tab=t;q='';category='全部';area='全部';showFav=false;render();$('#dbody').scrollTop=0}
+// 網址：每個分頁有自己的 #名稱，返回鍵回到上一個畫面
+const ROUTES={today:'today',home:'plan',map:'places',vote:'group',plan:'edit',food:'food',stay:'stay',saved:'saved',settings:'settings'}
+function setRoute(t,replace){
+ const h='#'+(t==='home'&&typeof views!=='undefined'?views.dayHash():ROUTES[t])
+ if(location.hash!==h)history[replace?'replaceState':'pushState'](null,'',h)
+}
+function go(t,opt={}){if(t!=='map')atlasTrip=false;tab=t;q='';category='全部';area='全部';showFav=false;render();$('#dbody').scrollTop=0;if(!opt.silent)setRoute(t,opt.replace)}
 function toggleFav(id){const i=data.favorites.indexOf(id);if(i>=0)data.favorites.splice(i,1);else data.favorites.push(id);persist();render();toast(i>=0?'已移除收藏':'已收藏')}
 function foodCard(x){
  const id=safe(x.id),fav=data.favorites.includes(x.id)
@@ -97,20 +133,38 @@ document.addEventListener('click',e=>{
 function refreshFoods(){let a=filterList();$('#foodGrid').innerHTML=a.length?a.map(foodCard).join(''):'<div class="empty">沒有符合條件的餐廳。<button id="resetMeal" class="smallbtn">清除搜尋與預算篩選</button></div>';$('#count').textContent=a.length+' 間餐廳';$('#refine').textContent='篩選 '+((data.cap?1:0)+(area!=='全部'?1:0)||'＋');split()}
 const returnLabel='D7 · 週六 1/16 回程'
 const flightNote='早餐後 10:00 動身，臨空城 Outlet 視時間選逛，暫按 14:55 起飛規劃，航班待確認。'
-function plan(){let list=Object.values(data.plan).flat().map(byId).filter(Boolean),lo=list.reduce((n,x)=>n+(x.lo||0),0),hi=list.reduce((n,x)=>n+(x.hi||0),0);return title('每日行程','建議順序可調整，點地名看地圖。時段為原草案建議。')+'<div class="panel"><div class="muted">已排餐飲預算／人（僅已知價格）</div><div class="budget-total">NT$'+yen(lo)+(hi!==lo?'–'+yen(hi):'')+'</div><div class="muted">四人約 NT$'+yen(lo*4)+'–'+yen(hi*4)+'</div><div class="actions"><button class="smallbtn primary" data-action="draft">套用草案</button><button class="smallbtn" data-action="shareplan">複製行程</button></div></div>'+section('大阪行程')+days.map((d,i)=>{let items=data.plan[d]||[];return '<div class="day-card"><div class="day-head"><div><h3>'+(i?'D'+i+' · ':'抵達 · ')+d+'</h3><small>'+(dayNotes[i]||'自由行程')+'</small></div><button class="smallbtn" data-action="pick" data-day="'+d+'">＋新增</button></div>'+route(items)+(items.length?items.map((id,j)=>{let x=byId(id);return x?'<div class="trip-item"><div class="grow"><a target="_blank" rel="noopener" href="'+mapURL(x)+'"><strong>'+safe(x.name)+' ↗</strong></a><div class="muted">'+safe(x.area)+' · '+(x.lo!=null?price(x):x.type)+'</div></div><button data-action="move" data-day="'+d+'" data-index="'+j+'" data-dir="-1" aria-label="上移">↑</button><button data-action="move" data-day="'+d+'" data-index="'+j+'" data-dir="1" aria-label="下移">↓</button><button data-action="remove" data-day="'+d+'" data-index="'+j+'" aria-label="移除">×</button></div>':''}).join(''):'<p class="muted">尚未安排</p>')+'</div>'}).join('')+'<button class="it" data-return>'+returnLabel+' ↗<div class="s">'+flightNote+'</div></button><p class="footnote">草案僅依商圈分組，並非即時交通、營業或排隊驗證。每個地點可開啟導航自行確認。</p>'}
+function plan(){let list=Object.values(data.plan).flat().map(byId).filter(Boolean),lo=list.reduce((n,x)=>n+(x.lo||0),0),hi=list.reduce((n,x)=>n+(x.hi||0),0);return title('每日行程','長按一站拖曳換順序，往左滑移除；都可以復原。')+'<div class="panel"><div class="muted">已排餐飲預算／人（僅已知價格）</div><div class="budget-total">NT$'+yen(lo)+(hi!==lo?'–'+yen(hi):'')+'</div><div class="muted">四人約 NT$'+yen(lo*4)+'–'+yen(hi*4)+'</div><div class="actions"><button class="smallbtn primary" data-action="draft">套用草案</button><button class="smallbtn" data-action="shareplan">複製行程</button></div></div>'+section('大阪行程')+days.map((d,i)=>{let items=data.plan[d]||[];return '<div class="day-card"><div class="day-head"><div><h3>'+(i?'D'+i+' · ':'抵達 · ')+d+'</h3><small>'+(dayNotes[i]||'自由行程')+'</small></div><button class="smallbtn" data-action="pick" data-day="'+d+'">＋新增</button></div>'+route(items)+(items.length?items.map((id,j)=>{let x=byId(id);return x?'<div class="trip-item" data-day="'+d+'" data-index="'+j+'"><span class="grip" aria-hidden="true"></span><div class="grow"><a target="_blank" rel="noopener" href="'+mapURL(x)+'"><strong>'+safe(x.name)+' ↗</strong></a><div class="muted">'+safe(x.area)+' · '+(x.lo!=null?price(x):x.type)+hoursWarn(x.id,days.indexOf(d))+'</div></div><button data-action="move" data-day="'+d+'" data-index="'+j+'" data-dir="-1" aria-label="上移">↑</button><button data-action="move" data-day="'+d+'" data-index="'+j+'" data-dir="1" aria-label="下移">↓</button><button data-action="remove" data-day="'+d+'" data-index="'+j+'" aria-label="移除">×</button></div>':''}).join(''):'<p class="muted">尚未安排</p>')+'</div>'}).join('')+'<button class="it" data-return>'+returnLabel+' ↗<div class="s">'+flightNote+'</div></button><p class="footnote">草案僅依商圈分組，並非即時交通、營業或排隊驗證。每個地點可開啟導航自行確認。</p>'}
 function saved(){let a=foods().filter(x=>data.favorites.includes(x.id));return title('我的收藏','愛心只存在這台裝置，投票可分享給同行朋友。')+'<div class="grid">'+(a.length?a.map(foodCard).join(''):'<div class="empty">尚未收藏餐廳<br><button class="smallbtn" data-go="food">查看美食</button></div>')+'</div>'+section('待確認連結','<button class="smallbtn" data-action="newlink">＋新增</button>')+'<div class="panel">'+(data.pending.length?data.pending.map((p,i)=>'<div class="mini-row"><div class="textgrow"><strong>'+safe(p.name||'待辨識連結')+'</strong><small>等待人工確認店名及資訊</small></div><a class="smallbtn" target="_blank" rel="noopener" href="'+safe(p.url)+'">開啟</a><button class="smallbtn" data-action="del-link" data-index="'+i+'">移除</button></div>').join(''):'<div class="muted">貼上 IG 或 Google Maps 分享連結，保留待查資料。</div>')+'</div><p class="footnote">收藏、行程、新增地點保存在目前瀏覽器；不同手機不會自動同步。</p>'}
 function render(){views.paint();views.drawer(tab)}
 function modal(html){let m=$('#modal');m.innerHTML='<button class="iconbtn close" data-action="close" aria-label="關閉">×</button>'+html;if(!m.open)m.showModal()}
-function details(id){let x=byId(id);if(!x)return;modal('<h2>'+safe(x.name)+'</h2><span class="badge">'+safe(x.area)+'</span><p>'+safe(x.desc)+'</p>'+reviewNote(x)+'<div class="price">'+price(x)+'</div><p>日幣：'+(x.lo==null?'待查':x.lo===x.hi?'¥'+x.lo:'¥'+x.lo+'–'+x.hi)+'</p><p class="meta">評價（舊紀錄）：'+safe(x.rating||'待查')+'<br>排隊／預約：'+safe(x.wait||'待查')+'<br>距離住宿：'+(x.dist==null?'待查':'約 '+x.dist+' km（粗估）')+' · '+travel(x)+'<br>地址：'+safe(x.address)+'</p><div class="actions"><a class="smallbtn primary" target="_blank" rel="noopener" href="'+mapURL(x)+'">Google Maps</a><a class="smallbtn" target="_blank" rel="noopener" href="'+directionURL(x)+'">從住宿導航</a>'+(srcURL(x.link)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.link))+'">原始分享</a>':'')+(srcURL(x.source)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.source))+'">資料來源</a>':'')+'<button class="smallbtn" data-action="addplan" data-id="'+safe(id)+'">＋行程</button></div>')}
-function chooseDay(id){let x=byId(id);if(!x)return;modal('<h2>安排 '+safe(x.name)+'</h2><div class="form"><label>選擇日期<select id="chooseDay">'+days.map(d=>'<option>'+d+'</option>').join('')+'</select></label><button class="smallbtn primary full" data-action="confirm-add" data-id="'+safe(id)+'">加入行程</button></div>')}
-function addPlan(d,id){let a=data.plan[d]||(data.plan[d]=[]);if(a.includes(id)){toast('這天已經有此地點');return}a.push(id);persist();$('#modal').close();render();toast('已加入 '+d)}
+// 地點詳情：底部面板，日期晶片一點就加入，再點一次取消
+function details(id){let x=byId(id);if(!x)return
+ const jp=x.lo==null?'':x.lo===x.hi?'¥'+x.lo:'¥'+x.lo+'–'+x.hi
+ const meta=[x.rating&&x.rating!=='待查'?'評價（舊紀錄）'+safe(x.rating):'',x.wait&&x.wait!=='待查'?'排隊／預約：'+safe(x.wait):'',x.dist!=null?'距住宿約 '+x.dist+' km（直線粗估）':'',x.address?'地址：'+safe(x.address):''].filter(Boolean).join('<br>')
+ modal('<small class="dmeta">'+safe([x.type,x.area,x.list?x.list+'清單':''].filter(Boolean).join(' · '))+'</small><h2>'+safe(x.name)+'</h2>'+(x.lo!=null?'<p class="dprice"><b>'+price(x)+'</b> <small>每人 · '+jp+'</small></p>':'')+(x.desc?'<p>'+safe(x.desc)+'</p>':'')+reviewNote(x)+(meta?'<p class="meta">'+meta+'</p>':'')
+ +'<h3 class="dh">加入行程</h3>'+dayChips(id)+hoursBlock(id)+(voteButton(x)?'<h3 class="dh">我的票</h3>'+voteButton(x):'')
+ +'<div class="actions"><a class="smallbtn primary" target="_blank" rel="noopener" href="'+goURL(x)+'">導航 ↗</a><a class="smallbtn" target="_blank" rel="noopener" href="'+mapURL(x)+'">Google Maps</a>'+(srcURL(x.link)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.link))+'">原始分享</a>':'')+(srcURL(x.source)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.source))+'">資料來源</a>':'')+'</div>')}
+const dayTag=i=>(i?'D'+i:'抵達')+' · '+days[i]
+function dayChips(id){return '<div class="dchips" role="group" aria-label="加入行程：點日期加入，再點一次取消">'+days.map((d,i)=>{const on=(data.plan[d]||[]).includes(id);return '<button data-addday="'+i+'" data-id="'+safe(id)+'" aria-pressed="'+on+'" aria-label="'+dayTag(i)+'"><small>'+d.split(' ')[1]+'</small>'+d.split(' ')[0].split('/')[1]+'</button>'}).join('')+'</div>'}
+function paintChips(id){document.querySelectorAll('[data-addday]').forEach(b=>{if(b.dataset.id===id)b.setAttribute('aria-pressed',(data.plan[days[+b.dataset.addday]]||[]).includes(id))})}
+function toggleDay(id,i){
+ const d=days[i],a=data.plan[d] ||= [],k=a.indexOf(id),before=snap()
+ if(k>=0)a.splice(k,1);else a.push(id)
+ persist();paintChips(id)
+ if(tab==='map'&&!atlasTrip)views.paint();else render()
+ undoToast(k>=0?'已從 '+dayTag(i)+' 移除':'已加入 '+dayTag(i),()=>{restore(before);paintChips(id)})
+}
+function chooseDay(id){let x=byId(id);if(!x)return;modal('<h2>安排 '+safe(x.name)+'</h2><p class="muted">點日期加入，再點一次取消。</p>'+dayChips(id)+'<button class="smallbtn full" data-action="close">完成</button>')}
+function addPlan(d,id){let a=data.plan[d]||(data.plan[d]=[]);if(a.includes(id)){toast('這天已經有此地點');return}a.push(id);persist();$('#modal').close();if(tab==='map'&&!atlasTrip)views.paint();else render();toast('已加入 '+d)}
 function pick(d){modal('<h2>'+safe(d)+' 新增地點</h2><div class="form"><label>選擇地點<select id="pickId">'+all().map(x=>'<option value="'+safe(x.id)+'">'+safe(x.area)+'｜'+safe(x.name)+'</option>').join('')+'</select></label><button class="smallbtn primary full" data-action="pick-add" data-day="'+safe(d)+'">加入</button></div>')}
 function newLink(){modal('<h2>收藏分享連結</h2><form class="form" id="linkForm"><label>店名或簡短筆記（選填）<input name="name" maxlength="120" placeholder="例如：想吃的拉麵"></label><label>IG、Threads 或地圖網址<input name="url" type="url" required placeholder="https://..."></label><p class="muted">第一版不自動解析連結，先保存為待確認項目。</p><button class="smallbtn primary full" type="submit">儲存連結</button></form>')}
 function newPlace(){modal('<h2>新增餐廳</h2><form class="form" id="placeForm"><label>店名<input name="name" required maxlength="100"></label><label>商圈<select name="area">'+['難波・道頓堀','心齋橋','新世界・天王寺','梅田・中津','天滿・谷町','其他大阪'].map(s=>'<option>'+s+'</option>').join('')+'</select></label><label>分類<input name="type" required placeholder="例如：壽司"></label><label>日幣最低預算（選填）<input name="lo" type="number" min="0" max="1000000"></label><label>地址<input name="address" required></label><label>原始連結（選填）<input name="link" type="url"></label><label>筆記<textarea name="desc" rows="2"></textarea></label><button class="smallbtn primary full" type="submit">新增至資料庫</button></form>')}
-function shareText(){return location.href.split('#')[0]+'#plan='+encodeURIComponent(JSON.stringify(days.map(d=>data.plan[d]||[])))+'\n'+'大阪旅程 2027 · 1/9 22:00 抵達大阪\n'+returnLabel+' '+flightNote+'\n住宿：'+HOTEL.name+'\n'+days.map(d=>d+'：'+(data.plan[d]||[]).map(id=>byId(id)?.name).filter(Boolean).join('、')).join('\n')}
+// 分享內容：行程、午晚餐分隔、傳送者暱稱
+const tripPayload=()=>({v:2,by:data.nick||'',plan:days.map(d=>data.plan[d]||[]),slots:days.map(d=>data.slots[d]||{}),hours:data.hours})
+function shareText(){return location.href.split('#')[0]+'#plan='+encodeURIComponent(JSON.stringify(tripPayload()))+'\n'+'大阪旅程 2027 · 1/9 22:00 抵達大阪\n'+returnLabel+' '+flightNote+'\n住宿：'+HOTEL.name+'\n'+days.map(d=>d+'：'+(data.plan[d]||[]).map(id=>byId(id)?.name).filter(Boolean).join('、')).join('\n')}
 async function copyText(s){try{await navigator.clipboard.writeText(s);toast('已複製')}catch{modal('<h2>複製分享內容</h2><textarea readonly style="width:100%;height:190px">'+safe(s)+'</textarea>')}}
 async function shareTrip(){if(navigator.share){try{await navigator.share({title:'大阪旅程 2027',text:shareText()});return}catch(e){if(e.name==='AbortError')return}}copyText(shareText())};
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.tab){go(b.dataset.tab);return}if(b.closest('#bar'))return;if(b.dataset.go){go(b.dataset.go);return}if(b.dataset.cat){category=b.dataset.cat;render();return}if(b.dataset.area){area=b.dataset.area;render();return}let a=b.dataset.action,id=b.dataset.id,d=b.dataset.day,j=Number(b.dataset.index);switch(a){case'fav':toggleFav(id);break;case'detail':details(id);break;case'addplan':chooseDay(id);break;case'confirm-add':addPlan($('#chooseDay').value,id);break;case'close':$('#modal').close();break;case'pick':pick(d);break;case'pick-add':addPlan(d,$('#pickId').value);break;case'move':{let x=data.plan[d],k=j+Number(b.dataset.dir);if(x&&k>=0&&k<x.length){[x[j],x[k]]=[x[k],x[j]];persist();render()}break}case'remove':data.plan[d].splice(j,1);persist();render();break;case'draft':if(planCount()&& !confirm('套用草案會取代目前行程，確定嗎？'))break;data.plan=draft();persist();render();toast('已套用商圈行程草案');break;case'shareplan':copyText(shareText());break;case'newlink':newLink();break;case'newplace':newPlace();break;case'del-link':data.pending.splice(j,1);persist();render();break}});
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.addday!=null){toggleDay(b.dataset.id,+b.dataset.addday);return}if(b.dataset.tab){go(b.dataset.tab);return}if(b.closest('#bar'))return;if(b.dataset.go){go(b.dataset.go);return}if(b.dataset.cat){category=b.dataset.cat;render();return}if(b.dataset.area){area=b.dataset.area;render();return}let a=b.dataset.action,id=b.dataset.id,d=b.dataset.day,j=Number(b.dataset.index);switch(a){case'fav':toggleFav(id);break;case'detail':details(id);break;case'addplan':chooseDay(id);break;case'close':$('#modal').close();break;case'pick':pick(d);break;case'pick-add':addPlan(d,$('#pickId').value);break;case'move':{let x=data.plan[d],k=j+Number(b.dataset.dir);if(x&&k>=0&&k<x.length){[x[j],x[k]]=[x[k],x[j]];persist();render()}break}case'remove':{const before=snap(),x=byId(data.plan[d][j]);data.plan[d].splice(j,1);persist();render();undoToast('已移除 '+(x?.name||''),()=>restore(before));break}case'draft':{const before=snap();data.plan=draft();persist();render();undoToast('已套用商圈行程草案',()=>restore(before));break}case'shareplan':copyText(shareText());break;case'newlink':newLink();break;case'newplace':newPlace();break;case'del-link':data.pending.splice(j,1);persist();render();break}});
 document.addEventListener('input',e=>{if(e.target.id==='search'){q=e.target.value;refreshFoods()}});
 document.addEventListener('change',e=>{if(e.target.id==='sort'){sort=e.target.value;refreshFoods()}if(e.target.id==='area'){area=e.target.value;refreshFoods()}});
 document.addEventListener('submit',e=>{if(!['linkForm','placeForm'].includes(e.target.id))return;e.preventDefault();let f=Object.fromEntries(new FormData(e.target));if(e.target.id==='linkForm'){let url=srcURL(f.url);if(!url){toast('請輸入有效網址');return}data.pending.push({name:f.name,url})}else{let link=f.link?srcURL(f.link):'';if(f.link&&!link){toast('請輸入有效網址');return}let lo=f.lo===''?null:Number(f.lo);data.custom.push({id:'custom-'+Date.now(),name:f.name,area:f.area,type:f.type,lo,hi:lo,dist:null,desc:f.desc||'自行新增',rating:'待查',wait:'待查',address:f.address,link})}persist();$('#modal').close();render();toast('已儲存')});
@@ -159,12 +213,18 @@ function receive(){
  importBallot(id,v,extra)
  go('vote')
  }else{
- const a=JSON.parse(decodeURIComponent(h.slice(6)))
+ const raw=JSON.parse(decodeURIComponent(h.slice(6)))
+ // 舊版連結只有每天的地點清單；新版多了時段與暱稱
+ const inc=Array.isArray(raw)?{plan:raw,slots:null,by:''}:raw
+ if(!raw||typeof raw!=='object')throw Error()
+ inc.by??='';const a=inc.plan
  if(Array.isArray(a)&&a.length===5)a.push(data.plan[days[5]]||[],data.plan[days[6]]||[])
- if(!Array.isArray(a)||a.length!==days.length||!a.every(l=>Array.isArray(l)&&l.every(x=>typeof x==='string')))throw Error()
- const missing=a.flat().some(id=>!byId(id))
- if(confirm('用分享的行程取代本機行程？'+(missing?'對方自訂的地點請參考分享文字，未匯入的地點將略過。':'')))data.plan=Object.fromEntries(days.map((d,i)=>[d,a[i].filter(byId)]))
- go('plan')
+ if(!Array.isArray(a)||a.length!==days.length||!a.every(l=>Array.isArray(l)&&l.length<60&&l.every(x=>typeof x==='string'&&x.length<40)))throw Error()
+ if(typeof inc.by!=='string'||inc.by.length>16)throw Error()
+ if(inc.slots!=null&&!(Array.isArray(inc.slots)&&inc.slots.length===days.length&&inc.slots.every(o=>o&&typeof o==='object'&&Object.entries(o).every(([k,v])=>['midday','dinner'].includes(k)&&typeof v==='string'&&v.length<50))))throw Error()
+ if(inc.hours!=null&&!(typeof inc.hours==='object'&&Object.keys(inc.hours).length<300&&Object.entries(inc.hours).every(([k,h])=>k.length<40&&h&&Array.isArray(h.off)&&h.off.every(n=>Number.isInteger(n)&&n>=0&&n<7)&&(!h.close||/^\d\d:\d\d$/.test(h.close)))))throw Error()
+ go('today')
+ openMerge(inc)
  }
  persist()
  }catch{toast('分享內容無法讀取')}
