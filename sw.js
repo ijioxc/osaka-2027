@@ -1,5 +1,5 @@
 // 離線快取：頁面與程式先存好，地圖圖磚看過的才存（不預先大量下載）
-const V='osaka-v4',TILES='osaka-tiles',FONTS='osaka-fonts',TILE_MAX=600
+const V='osaka-v5',TILES='osaka-tiles',FONTS='osaka-fonts',TILE_MAX=600
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(V),html=await (await fetch('./',{cache:'reload'})).text()
  const assets=[...html.matchAll(/(?:href|src)="([^"#:]+)"/g)].map(m=>m[1])

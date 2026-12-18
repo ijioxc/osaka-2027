@@ -21,6 +21,8 @@ const atlasGlyph={
  locate:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
  close:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
  bed:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11" r="1.6"/></svg>',
+ map:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>',
+ list:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
  back:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>'
 }
 function mapPage(){
@@ -36,6 +38,9 @@ function mapPage(){
   <div class="akinds" role="group" aria-label="地點分類">${Object.keys(atlasKinds).map(k=>`<button style="--tone:${atlasKinds[k][0]}" aria-pressed="${k==='全部'}" data-kind="${k}" title="${atlasKinds[k][2]}">${atlasIcon(k)}${k}<em></em></button>`).join('')}</div>
   </div>
   <div id="osakaMap" aria-label="大阪收藏互動地圖"></div>
+  <div class="abrowse" aria-label="收藏清單，依商圈分組"></div>
+  <div class="aveil"></div>
+  <button class="aview" aria-label="切換清單或地圖"></button>
   <section class="asheet" data-state="peek" aria-label="收藏清單">
    <div class="agrip" aria-hidden="true"></div>
    <div class="astatus"><button class="alist" aria-expanded="false"><b aria-live="polite"></b><small></small></button><button class="areset" hidden>清除篩選</button></div>
@@ -52,6 +57,8 @@ function mountAtlas(){
  const head=root.querySelector('.ahead'),wide=matchMedia('(min-width:740px)')
  const points=osakaPlaces.map(([name,lat,lng,cid,area,type,list,kind],i)=>({name,lat,lng,cid,area,type,list,kind,i}))
  let kind='全部',active=null,filtered=points,map,group,failed=false,me=null
+ let view=(()=>{try{return localStorage.getItem('osaka-ui-places-view')}catch{}})()||'list'
+ const shelf=root.querySelector('.abrowse'),viewBtn=root.querySelector('.aview')
  const hotel={name:HOTEL.name,lat:HOTEL.lat,lng:HOTEL.lng,hotel:true}
  const url=placeUrl
  const route=p=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address)+'&destination='+p.lat+','+p.lng+'&travelmode=transit'
@@ -61,6 +68,7 @@ function mountAtlas(){
   sheet.dataset.state=s
   toggle.setAttribute('aria-expanded',s==='list')
   card.hidden=s!=='card'
+  if(view==='list'&&s!=='card')browse()
  }
  const expand=open=>state(open?'list':'peek')
  // 地圖可見區域：扣掉上方搜尋列與下方面板（桌面為左側面板）
@@ -84,7 +92,8 @@ function mountAtlas(){
   card.innerHTML=`<div class="ctitle">${atlasIcon(p.kind)}<div><strong>${safe(p.name)}</strong><small>${safe(p.area)} · ${safe(p.type)}</small></div><button class="cclose" aria-label="關閉地點">${atlasGlyph.close}</button></div>
    <div class="ctags"><span style="--tone:${atlasKinds[p.kind][0]}">${atlasKinds[p.kind][2]}</span><span>${safe(p.list)}清單</span>${window.L?'<span>距住宿 '+dist(hotel,p)+'</span>':''}${me?'<span>距離你 '+dist(me,p)+'</span>':''}</div>
     <div class="cplan"><small>加入行程 · 點日期加入，再點一次取消</small>${dayChips(placeKey(p.cid))}</div>
-   <div class="cact"><a class="primary" target="_blank" rel="noopener" href="${route(p)}">從住宿搭車前往 ↗</a><a target="_blank" rel="noopener" href="${url(p)}">Google Maps ↗</a></div>`
+   <div class="cact"><a class="primary" target="_blank" rel="noopener" href="${route(p)}">從住宿搭車前往 ↗</a><a target="_blank" rel="noopener" href="${url(p)}">Google Maps ↗</a></div>
+   <button class="conmap" data-onmap="${p.i}">在地圖上看位置 →</button>`
   open(p,16)
  }
  function open(p,z){
@@ -136,8 +145,38 @@ function mountAtlas(){
    if(initial)map.setView([34.672,135.503],wide.matches?14:13,{animate:false})
    else fit()
   }
-  list()
+  list();browse()
  }
+ // 清單模式：依商圈分組，排進行程的排前面；點一列開地點卡片
+ const planned=p=>days.flatMap(d=>(data.plan[d]||[]).includes(placeKey(p.cid))?[d.split(' ')[0]]:[])
+ function browse(){
+  if(view!=='list')return
+  const groups={}
+  filtered.forEach(p=>(groups[p.area]||=[]).push(p))
+  const areas=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length)
+  const row=p=>{const on=planned(p);return `<button class="brow" data-point="${p.i}">${atlasIcon(p.kind)}<span class="bmain"><b>${safe(p.name)}</b><small>${safe(p.type)}${window.L?' · 距住宿 '+dist(hotel,p):''}</small></span>${on.length?'<span class="bday">'+on.map(safe).join(' ')+'</span>':''}</button>`}
+  const y=shelf.scrollTop
+  shelf.innerHTML=!filtered.length?'<p class="aempty">沒有符合的收藏，換個關鍵字或<button data-clear>清除篩選</button></p>':
+   `<div class="bhead"><p>${filtered.length} 個${kind==='全部'?'收藏':safe(kind)} · ${areas.length} 個商圈</p><nav class="bareas" aria-label="跳到商圈">${areas.map((a,k)=>`<button data-area="${k}">${safe(a)}<em>${groups[a].length}</em></button>`).join('')}</nav></div>`+
+   areas.map((a,k)=>`<section class="bgrp" id="barea${k}"><h3>${safe(a)}<em>${groups[a].length}</em></h3>${groups[a].sort((x,z)=>(planned(z).length>0)-(planned(x).length>0)).map(row).join('')}</section>`).join('')
+  shelf.scrollTop=y
+ }
+ function setView(v){
+  view=v;try{localStorage.setItem('osaka-ui-places-view',v)}catch{}
+  root.classList.toggle('browse',v==='list')
+  viewBtn.innerHTML=v==='list'?atlasGlyph.map+'地圖':atlasGlyph.list+'清單'
+  if(v==='map'){map?.invalidateSize({pan:false});if(sheet.dataset.state!=='card')state(wide.matches?'list':'peek');list()}
+  else if(sheet.dataset.state!=='card')state('peek')
+ }
+ viewBtn.onclick=()=>setView(view==='list'?'map':'list')
+ shelf.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  if(b.dataset.point)focus(points[+b.dataset.point])
+  else if(b.dataset.area){const g=shelf.querySelector('#barea'+b.dataset.area);shelf.scrollTo({top:g.offsetTop-shelf.querySelector('.bhead').offsetHeight,behavior:'smooth'})}
+  else if(b.hasAttribute('data-clear'))clear()
+ }
+ root.querySelector('.aveil').onclick=()=>state('peek')
+ card.addEventListener('click',e=>{const b=e.target.closest('[data-onmap]');if(b){const p=points[+b.dataset.onmap];setView('map');focus(p)}})
  const choose=k=>{kind=k;root.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===k))}
  root.querySelector('.akinds').onclick=e=>{
   const b=e.target.closest('[data-kind]')
@@ -219,6 +258,6 @@ function mountAtlas(){
   wide.addEventListener('change',relayout)
   disposeAtlas=()=>{observer.disconnect();wide.removeEventListener('change',relayout);map.off('moveend',list);map.remove();disposeAtlas=()=>{}}
  }else $('#osakaMap').hidden=true
- state(wide.matches?'list':'peek')
+ setView(view)
  filter(true)
 }
