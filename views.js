@@ -53,7 +53,7 @@ function item(e,w=false){
 }
 // Lunch is a display preference. The saved trip order stays intact.
 function lunchParts(i){
- const list=byDay(i),choice=store.get('midday-'+days[i])
+ const list=byDay(i),choice=slotGet('midday',days[i])
  const selected=list.find(e=>e.x.id===choice&&e.t==='美食'&&!list.slice(0,e.j).some(x=>x.x===HOTEL&&x.info))
  const boundary=choice?.startsWith('after:')?list.findIndex(e=>e.x.id===choice.slice(6)):-1
  let cut=selected?list.indexOf(selected):boundary>=0?boundary+1:choice==='first'?0:Math.floor(list.length/2)
@@ -62,14 +62,14 @@ function lunchParts(i){
  return {list,selected,am:list.slice(0,cut),pm:list.slice(cut+(selected?1:0))}
 }
 function periods(i){
- const base=lunchParts(i),rest=base.pm,choice=store.get('dinner-'+days[i])
+ const base=lunchParts(i),rest=base.pm,choice=slotGet('dinner',days[i])
  const dinner=rest.find(e=>e.t==='美食'&&e.x.id===choice)
  const after=rest.findIndex(e=>'after:'+e.x.id===choice)
  const split=dinner?rest.indexOf(dinner):choice==='first'?0:after>=0?after+1:rest.length
  return {...base,dinner,pm:rest.slice(0,split),night:rest.slice(split+(dinner?1:0))}
 }
 function editMeal(i,late=false){
- const state=periods(i),key=(late?'dinner-':'midday-')+days[i],label=late?'晚餐':'午餐'
+ const state=periods(i),key=late?'dinner':'midday',label=late?'晚餐':'午餐'
  const list=late?lunchParts(i).pm:state.list,selected=late?state.dinner:state.selected
  const before=late?state.pm:state.am
  const option=(value,title,on)=>`<option value="${safe(value)}" ${on?'selected':''}>${safe(title)}</option>`
@@ -80,15 +80,15 @@ function editMeal(i,late=false){
  ${choices?'<optgroup label="已排餐廳">'+choices+'</optgroup>':''}
  <optgroup label="只移動分隔線">${option('first',late?'午餐之後':'第一站之前',!selected&&!before.length)}
  ${available.map((e,k)=>option('after:'+e.x.id,e.name+' 之後',!selected&&before.length===k+1)).join('')}</optgroup>
- </select></label><p class="s">${late?'分隔線後的地點會排到晚上。':'分隔線前的地點會排到上午。'}分時設定會存在這台裝置。</p><button id="saveLunch" class="smallbtn">儲存</button></div>`)
- $('saveLunch').onclick=()=>{store.set(key,$('mealChoice').value);$('modal').close();paint()}
+ </select></label><p class="s">${late?'分隔線後的地點會排到晚上。':'分隔線前的地點會排到上午。'}分時設定會跟著行程一起分享。</p><button id="saveLunch" class="smallbtn">儲存</button></div>`)
+ $('saveLunch').onclick=()=>{slotSet(key,days[i],$('mealChoice').value);$('modal').close();paint()}
 }
 function addNight(i){
  const d=days[i],p=periods(i),choices=all().filter(x=>!p.list.some(e=>e.x.id===x.id))
  modal(`<h2>${labels[i]} 晚上</h2><div class="form"><label>選擇地點<select id="nightPlace">${choices.map(x=>`<option value="${safe(x.id)}">${safe(x.area)}｜${safe(x.name)}</option>`).join('')}</select></label><button id="saveNight" class="smallbtn" ${choices.length?'':'disabled'}>加入晚上行程</button></div>`)
  $('saveNight').onclick=()=>{
-  if(!store.get('midday-'+d))store.set('midday-'+d,p.am.length?'after:'+p.am.at(-1).x.id:'first')
-  if(!p.dinner&&!p.night.length)store.set('dinner-'+d,p.pm.length?'after:'+p.pm.at(-1).x.id:'first')
+  if(!slotGet('midday',d))slotSet('midday',d,p.am.length?'after:'+p.am.at(-1).x.id:'first')
+  if(!p.dinner&&!p.night.length)slotSet('dinner',d,p.pm.length?'after:'+p.pm.at(-1).x.id:'first')
   addPlan(d,$('nightPlace').value)
  }
 }

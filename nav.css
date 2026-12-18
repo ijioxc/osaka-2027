@@ -102,3 +102,47 @@
 /* 同行頁上方：設定、收藏 */
 .gtop{display:flex;gap:8px;margin-bottom:14px}
 .gtop button{border:1px solid var(--line);background:none;border-radius:18px;min-height:40px;padding:0 14px;font-size:14px;cursor:pointer;color:var(--fg)}
+
+/* P1：日期晶片、詳情面板、合併預覽、手勢、離線 */
+.dchips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 4px}
+.dchips button{min-height:48px;padding:4px 0;border-radius:12px;border:1px solid var(--line)!important;background:transparent!important;color:var(--fg)!important;font:700 16px/1.1 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dchips button small{font-size:11px!important;font-weight:500;color:inherit!important;opacity:.7}
+.dchips button[aria-pressed=true]{background:var(--hot)!important;border-color:var(--hot)!important;color:#fff!important}
+.dialog .dmeta{color:var(--mute);font-size:13px}
+.dialog .dprice{font-size:15px}
+.dialog .dh{font-size:13px;font-weight:650;color:var(--mute);margin:18px 0 4px;letter-spacing:.02em}
+.dialog .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dialog .actions .smallbtn{min-height:44px;display:inline-flex;align-items:center}
+.dialog .full{width:100%;min-height:46px;margin-top:14px}
+#dbody #atlas .cplan{display:block}
+#dbody #atlas .cplan .dchips button{min-height:44px;background:#fff8!important}
+#dbody #atlas .cplan .dchips button[aria-pressed=true]{background:var(--hot)!important}
+.mlist{display:flex;flex-direction:column;margin:10px 0;border-top:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:44px 1fr 28px;align-items:center;gap:8px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mrow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.mrow .mday{font-size:12px;color:var(--mute)}
+.mrow input{width:22px;height:22px;accent-color:var(--hot)}
+.mnick{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);margin:8px 0}
+.mnick input{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:16px}
+.mact{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mact button{min-height:46px}
+.mact button[disabled]{opacity:.45}
+#dbody .trip-item[data-day]{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .18s,opacity .16s;background:var(--bg)}
+#dbody .trip-item .grip{flex:none;width:14px;align-self:stretch;cursor:grab;background:radial-gradient(circle,var(--mute) 1.3px,transparent 1.6px) 0 50%/7px 7px;opacity:.5;margin-right:4px}
+#dbody .sorting .trip-item[data-day]:not(.dragging){transition:none}
+#dbody .trip-item.dragging{z-index:3;transition:none;box-shadow:0 8px 24px #0003;border-radius:10px;cursor:grabbing}
+#dbody .trip-item.swiping{transition:none;overflow:visible}
+#dbody .trip-item.swiping::after{content:'移除';position:absolute;left:100%;top:0;bottom:0;width:120vw;display:flex;align-items:center;padding-left:18px;background:var(--rail);color:var(--fg);font-weight:650}
+#dbody .trip-item.armed::after{background:var(--hot);color:#fff}
+#offline{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:30;padding:6px 14px;border-radius:16px;background:var(--fg);color:var(--bg);font-size:13px;transition:transform .25s;pointer-events:none}
+.offline #offline{transform:translate(-50%,0)}
+#dbody .trip-item[data-day] a{-webkit-touch-callout:none}
+.dchips button{padding:4px 0!important;white-space:nowrap;min-width:0}
+#dbody #atlas .cplan .dchips{gap:4px}
+#dbody #atlas .cplan small{display:block;margin-bottom:2px}
+.mact button{display:block!important;white-space:nowrap;text-align:center}
+#offline{white-space:nowrap}
+/* 地圖頁卡片在下方，提示改到上方，免得擋住日期晶片 */
+body:has(#dbody #atlas:not(.trip)) .toast{top:calc(max(12px,env(safe-area-inset-top)) + 118px);bottom:auto}
+#dbody #atlas .cplan .dchips button{color:inherit!important;border-color:rgba(0,0,0,.14)!important}
+#dbody #atlas .cplan .dchips button[aria-pressed=true]{color:#fff!important;border-color:var(--hot)!important}

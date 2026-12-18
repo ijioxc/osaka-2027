@@ -103,21 +103,14 @@ function todayPage(){
  return body+previewBar(ph)
 }
 
-function undoToast(msg,undo){
- const t=$('#toast')
- t.innerHTML=safe(msg)+' <button class="undo">復原</button>'
- t.classList.remove('off')
- t.querySelector('.undo').onclick=()=>{undo();t.classList.add('off')}
- clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.add('off'),4000)
-}
-
 document.addEventListener('click',e=>{
  const b=e.target.closest('#dbody button,#dbody a');if(!b||tab!=='today')return
  const {check,preview,pday,planDay}=b.dataset
  if(check){
+  const before=snap()
   data.checked||={}
   data.checked[check]=true;persist();render()
-  undoToast('已完成',()=>{delete data.checked[check];persist();render()})
+  undoToast('已完成',()=>restore(before))
  }else if(preview!=null){
   const was=JSON.stringify(todayPreview)
   todayPreview=preview?{phase:preview,day:pday!=null?+pday:Math.min(3,days.length-1)}:null
