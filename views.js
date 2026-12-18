@@ -294,7 +294,7 @@ function drawLens(){const g=$('glass'),w=g.offsetWidth;if(!w)return;const S=Math
 if(/Chrome|Chromium|Edg\//.test(navigator.userAgent)&&!/iPhone|iPad|iPod|CriOS|EdgiOS/.test(navigator.userAgent)){drawLens();addEventListener('resize',()=>requestAnimationFrame(drawLens))}
 function settings(){
  const landing=`<div class="me-sec set-sec"><label class="lbl" for="landing">開啟網站時顯示</label><select id="landing"><option value="t" ${landToday?'selected':''}>今天（依日期自動切換）</option>${PAGES.map((p,i)=>`<option value="${i}" ${!landToday&&i===home?'selected':''}>${i===0?'行程週總覽':'D'+i+' · 週'+p+' · '+(i<days.length?labels[i]:'01/16 回程')}</option>`).join('')}</select></div>`
- return landing+'<div class="me-sec set-sec"><div class="lbl">文字量</div>'+textSet()+'</div><div class="me-sec set-sec"><div class="lbl">外觀</div><div class="seg3">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([v,n])=>'<button data-color="'+v+'" class="'+(document.documentElement.dataset.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'
+ return landing+offlineMapBlock()+'<div class="me-sec set-sec"><div class="lbl">文字量</div>'+textSet()+'</div><div class="me-sec set-sec"><div class="lbl">外觀</div><div class="seg3">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([v,n])=>'<button data-color="'+v+'" class="'+(document.documentElement.dataset.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'
 }
 // 底部四個分頁；其他畫面是某個分頁底下的子頁，返回時回到那個分頁
 const TOPS=['today','home','map','vote'],UP={plan:'home',stay:'home',food:'map',saved:'map',settings:'vote'}

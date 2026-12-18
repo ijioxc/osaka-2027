@@ -19,13 +19,17 @@ function mergeRow(x,n){
 }
 function openMerge(inc){
  const items=mergeDiff(inc),skipped=inc.plan.flat().filter(id=>!byId(id)).length
- if(!items.length){toast('收到的行程和你的一樣');return}
+ // 對方記的營業時間：自己沒記過的店才收下
+ const learned=Object.entries(inc.hours||{}).filter(([id])=>byId(id)&&!data.hours[id])
+ learned.forEach(([id,h])=>data.hours[id]={off:[...new Set(h.off)].sort(),close:h.close||'',src:inc.by?inc.by+' 的紀錄':'分享的紀錄'})
+ if(learned.length){persist();render()}
+ if(!items.length){toast('收到的行程和你的一樣'+(learned.length?'，另收下 '+learned.length+' 家店的營業時間':''));return}
  mergeIn={inc,items}
  const who=inc.by?safe(inc.by)+' 分享的行程':'收到一份行程'
  modal('<h2>'+who+'</h2><p class="muted">預設只加入你沒有的地點；移除、換順序、分時改動要勾了才會套用。</p>'
   +(data.nick?'':'<label class="mnick">你的暱稱（分享時讓對方知道是誰）<input id="mergeNick" maxlength="12" placeholder="例如：小安"></label>')
   +'<div class="mlist">'+items.map(mergeRow).join('')+'</div>'
-  +(skipped?'<p class="muted">有 '+skipped+' 個對方自訂的地點這台手機沒有，已略過。</p>':'')
+  +(learned.length?'<p class="muted">已收下 '+learned.length+' 家你沒記過的營業時間。</p>':'')+(skipped?'<p class="muted">有 '+skipped+' 個對方自訂的地點這台手機沒有，已略過。</p>':'')
   +'<div class="mact"><button class="smallbtn primary" data-action="merge-apply">合併 <span id="mergeN"></span> 項</button><button class="smallbtn" data-action="merge-all">全部用對方的</button><button class="smallbtn" data-action="close">取消</button></div>')
  mergeCount()
 }
