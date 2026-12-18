@@ -27,7 +27,6 @@
 
 /* 地圖卡片：加入行程 */
 #dbody #atlas .cplan{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px;font-size:13px;color:var(--sub)}
-#dbody #atlas .cplan button{flex:none;height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:18px;background:#fff;font-size:14px;font-weight:650}
 
 /* 週總覽：格子裡寫店名，景點方角、美食圓角 */
 #app #pg0 #wdays .blockhalf .wb{width:calc(100% - 4px);max-width:48px;border-radius:12px;padding:3px 2px;color:var(--fg)}
@@ -115,8 +114,6 @@
 .dialog .actions .smallbtn{min-height:44px;display:inline-flex;align-items:center}
 .dialog .full{width:100%;min-height:46px;margin-top:14px}
 #dbody #atlas .cplan{display:block}
-#dbody #atlas .cplan .dchips button{min-height:44px;background:#fff8!important}
-#dbody #atlas .cplan .dchips button[aria-pressed=true]{background:var(--hot)!important}
 .mlist{display:flex;flex-direction:column;margin:10px 0;border-top:1px solid var(--line)}
 .mrow{display:grid;grid-template-columns:44px 1fr 28px;align-items:center;gap:8px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .mrow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
@@ -140,9 +137,8 @@
 .dchips button{padding:4px 0!important;white-space:nowrap;min-width:0}
 #dbody #atlas .cplan .dchips{gap:4px}
 #dbody #atlas .cplan small{display:block;margin-bottom:2px}
+#dbody #atlas .cplan .dchips button{min-height:44px}
 .mact button{display:block!important;white-space:nowrap;text-align:center}
 #offline{white-space:nowrap}
 /* 地圖頁卡片在下方，提示改到上方，免得擋住日期晶片 */
 body:has(#dbody #atlas:not(.trip)) .toast{top:calc(max(12px,env(safe-area-inset-top)) + 118px);bottom:auto}
-#dbody #atlas .cplan .dchips button{color:inherit!important;border-color:rgba(0,0,0,.14)!important}
-#dbody #atlas .cplan .dchips button[aria-pressed=true]{color:#fff!important;border-color:var(--hot)!important}
