@@ -114,7 +114,7 @@ function mountAtlas(){
   if(mid)visible.sort((a,b)=>(active===b)-(active===a)||mid.distanceTo([a.lat,a.lng])-mid.distanceTo([b.lat,b.lng]))
   const label=kind==='全部'?'收藏':kind
   toggle.querySelector('b').textContent=(map?'這一帶有 ':'共 ')+visible.length+' 個'+label
-  toggle.querySelector('small').textContent=!filtered.length?'沒有符合的收藏，換個關鍵字試試':!visible.length?'縮小地圖，或點開看全部 '+filtered.length+' 個位置':failed?'底圖載入失敗，仍可使用清單':visible.length<filtered.length?'符合條件共 '+filtered.length+' 個 · 移動地圖更新':'點開查看清單'
+  toggle.querySelector('small').textContent=!filtered.length?'沒有符合的收藏，換個關鍵字試試':!visible.length?'縮小地圖，或點開看全部 '+filtered.length+' 個位置':visible.length<filtered.length?'符合條件共 '+filtered.length+' 個 · 移動地圖更新':'點開查看清單'
   box.innerHTML=visible.map(p=>`<div class="arow ${active===p?'chosen':''}">${atlasIcon(p.kind)}<button data-point="${p.i}"><span>${safe(p.name)}</span><small>${safe(p.area)} · ${safe(p.type)}${!window.L?'':me?' · 距你 '+dist(me,p):' · 距住宿 '+dist(hotel,p)}</small></button><a target="_blank" rel="noopener" aria-label="在 Google Maps 開啟 ${safe(p.name)}" href="${url(p)}">↗</a></div>`).join('')||'<p class="aempty">'+(filtered.length?'這一帶沒有符合的收藏。<button data-fit>看全部 '+filtered.length+' 個位置</button>':'沒有符合的收藏，換個關鍵字或<button data-clear>清除篩選</button>')+'</p>'
   box.scrollTop=0
  }
@@ -181,8 +181,7 @@ function mountAtlas(){
    return d
   }})
   new Tools({position:'bottomright'}).addTo(map)
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
-    .on('tileerror',()=>{if(!failed){failed=true;list()}}).on('tileload',()=>{if(failed){failed=false;list()}}).addTo(map)
+  atlasBase(map,points)
   map.on('click',()=>{if(!wide.matches)state('peek');else if(active)state('list')})
   group=L.featureGroup()
   function sizePins(){

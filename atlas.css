@@ -223,3 +223,26 @@
  .asheet[data-state=card] .tacts{display:flex}
  #dbody #atlas .tacts .alist{display:none}
 }
+
+/* 自己畫的示意底圖（basemap.js）：不用圖磚，淺色紙張感；深色模式跟著反轉 */
+#dbody #atlas #osakaMap.leaflet-container,#dbody #atlas .leaflet-container{background:#f3f2ee;background-image:none}
+#atlas .bm-park{fill:#e1e8d8}
+#atlas .bm-river{stroke:#d3e2ea}
+#atlas .bm-loop{stroke:#c9cdc9;fill:none}
+#atlas .bm-midosuji{stroke:#e2b2ab;fill:none}
+#atlas .bm-stn{stroke:#a9aeab;fill:#fff}
+#atlas .bm-label span{position:absolute;white-space:nowrap;pointer-events:none;font:12px/1 system-ui,"PingFang TC",sans-serif;text-shadow:0 0 3px #f3f2ee,0 0 3px #f3f2ee,0 0 3px #f3f2ee}
+#atlas .bm-label.stn span{left:7px;top:-6px;font-size:11px;color:#8b918e}
+#atlas .bm-label.stn.big span{font-size:12px;color:#5f6663;font-weight:600}
+#atlas .bm-label.water span{transform:translate(-50%,-50%);font-size:11px;font-style:italic;color:#8fb0c2;letter-spacing:.1em}
+#atlas .bm-label.area span{transform:translate(-50%,-50%);font-size:15px;font-weight:700;letter-spacing:.08em;color:#1d262433}
+#atlas .bm-far .bm-label.stn,#atlas .bm-far .bm-label.water{display:none}
+#atlas.trip .bm-label.area{display:none}
+#atlas .bm-far .bm-label.area span{font-size:12px}
+#atlas .bm-near .bm-label.area span{font-size:20px}
+:root[data-theme="dark"] #dbody #atlas.trip .leaflet-container{background:#1b1d1c}
+:root[data-theme="dark"] #atlas.trip .bm-label span{text-shadow:0 0 3px #1b1d1c,0 0 3px #1b1d1c}
+:root[data-theme="dark"] #atlas.trip .bm-park{fill:#253025}
+:root[data-theme="dark"] #atlas.trip .bm-river{stroke:#24323a}
+:root[data-theme="dark"] #atlas.trip .bm-loop{stroke:#3c403e}
+:root[data-theme="dark"] #atlas.trip .bm-label.area span{color:#ffffff30}
