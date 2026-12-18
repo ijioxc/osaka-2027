@@ -14,6 +14,16 @@ const sights=[
 {id:'doto',name:'道頓堀',area:'難波・道頓堀',type:'景點',address:'大阪市中央区道頓堀',desc:'夜景、美食與購物',dist:1.7},
 {id:'sky',name:'梅田藍天大廈',area:'梅田・中津',type:'景點',address:'大阪市北区大淀中1-1-88',desc:'現代建築、展望景觀',dist:5.5}
 ];
+// 地點庫：places.js 的 133 筆收藏也能排進行程；與上面 5 家重複的店沿用原本的 id
+const placeTwins={'2407154566012963133':'lamp','3354122396634489111':'getsu','5566763727910966840':'chiyo','6568950670422497395':'dekasan'}
+const placeKey=cid=>placeTwins[cid]||'g'+cid
+let placePool
+function pool(){
+ if(placePool)return placePool
+ if(typeof osakaPlaces==='undefined')return []
+ return placePool=osakaPlaces.filter(p=>!placeTwins[p[3]]).map(([name,lat,lng,cid,area,type,list,kind])=>({id:'g'+cid,name,lat,lng,cid,area,type,kind,list,desc:type+' · '+list+'清單',address:'',dist:+Math.hypot((lat-HOTEL.lat)*111,(lng-HOTEL.lng)*91.5).toFixed(1)}))
+}
+const isSight=x=>sights.includes(x)||['景點','購物'].includes(x?.kind)
 const seed=raw.map(r=>({id:r[0],name:r[1],area:r[2],type:r[3],lo:r[4],hi:r[5],dist:r[6],rating:r[7],wait:r[8],desc:r[9],address:r[10],link:r[11],source:r[12]}));
 const recommended=['chiyo','getsu','lamp','dekasan','melt'];
 const days=['1/9 六','1/10 日','1/11 一','1/12 二','1/13 三','1/14 四','1/15 五'];
@@ -40,13 +50,19 @@ persist()
 let tab='home',q='',category='全部',area='全部',sort='推薦',mapId='hotel',showFav=false;
 const $=s=>document.querySelector(s), safe=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function persist(){try{localStorage.setItem('osaka2027-v1',JSON.stringify(data))}catch{toast('裝置儲存空間不足')}}
-const foods=()=>[...seed,...data.custom];const all=()=>[HOTEL,...foods(),...sights];const byId=id=>all().find(x=>x.id===id);const yen=n=>Math.round(n*.204);
+const foods=()=>[...seed,...data.custom];const all=()=>[HOTEL,...foods(),...sights,...pool()];const byId=id=>all().find(x=>x.id===id);const yen=n=>Math.round(n*.204);
 const price=x=>x.lo==null?'待查':x.lo===x.hi?'NT$'+yen(x.lo):'NT$'+yen(x.lo)+'–'+yen(x.hi);
-const mapURL=x=>x.id==='chiyo'?x.link:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.address||x.name)+' 日本');
-const directionURL=x=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address+' 日本')+'&destination='+encodeURIComponent((x.address||x.name)+' 日本')+'&travelmode=transit';
+const mapURL=x=>x.id==='chiyo'?x.link:x.cid?'https://www.google.com/maps?cid='+x.cid:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.address||x.name)+' 日本');
+const directionURL=x=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(HOTEL.address+' 日本')+'&destination='+(x.lat!=null?x.lat+','+x.lng:encodeURIComponent((x.address||x.name)+' 日本'))+'&travelmode=transit';
 const srcURL=s=>{try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
 function toast(s){let t=$('#toast');t.textContent=s;t.classList.remove('off');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.add('off'),1800)}
-function go(t){if(t!=='map')atlasTrip=false;tab=t;q='';category='全部';area='全部';showFav=false;render();$('#dbody').scrollTop=0}
+// 網址：每個分頁有自己的 #名稱，返回鍵回到上一個畫面
+const ROUTES={today:'today',home:'plan',map:'places',vote:'group',plan:'edit',food:'food',stay:'stay',saved:'saved',settings:'settings'}
+function setRoute(t,replace){
+ const h='#'+(t==='home'&&typeof views!=='undefined'?views.dayHash():ROUTES[t])
+ if(location.hash!==h)history[replace?'replaceState':'pushState'](null,'',h)
+}
+function go(t,opt={}){if(t!=='map')atlasTrip=false;tab=t;q='';category='全部';area='全部';showFav=false;render();$('#dbody').scrollTop=0;if(!opt.silent)setRoute(t,opt.replace)}
 function toggleFav(id){const i=data.favorites.indexOf(id);if(i>=0)data.favorites.splice(i,1);else data.favorites.push(id);persist();render();toast(i>=0?'已移除收藏':'已收藏')}
 function foodCard(x){
  const id=safe(x.id),fav=data.favorites.includes(x.id)
@@ -102,8 +118,10 @@ function saved(){let a=foods().filter(x=>data.favorites.includes(x.id));return t
 function render(){views.paint();views.drawer(tab)}
 function modal(html){let m=$('#modal');m.innerHTML='<button class="iconbtn close" data-action="close" aria-label="關閉">×</button>'+html;if(!m.open)m.showModal()}
 function details(id){let x=byId(id);if(!x)return;modal('<h2>'+safe(x.name)+'</h2><span class="badge">'+safe(x.area)+'</span><p>'+safe(x.desc)+'</p>'+reviewNote(x)+'<div class="price">'+price(x)+'</div><p>日幣：'+(x.lo==null?'待查':x.lo===x.hi?'¥'+x.lo:'¥'+x.lo+'–'+x.hi)+'</p><p class="meta">評價（舊紀錄）：'+safe(x.rating||'待查')+'<br>排隊／預約：'+safe(x.wait||'待查')+'<br>距離住宿：'+(x.dist==null?'待查':'約 '+x.dist+' km（粗估）')+' · '+travel(x)+'<br>地址：'+safe(x.address)+'</p><div class="actions"><a class="smallbtn primary" target="_blank" rel="noopener" href="'+mapURL(x)+'">Google Maps</a><a class="smallbtn" target="_blank" rel="noopener" href="'+directionURL(x)+'">從住宿導航</a>'+(srcURL(x.link)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.link))+'">原始分享</a>':'')+(srcURL(x.source)?'<a class="smallbtn" target="_blank" rel="noopener" href="'+safe(srcURL(x.source))+'">資料來源</a>':'')+'<button class="smallbtn" data-action="addplan" data-id="'+safe(id)+'">＋行程</button></div>')}
-function chooseDay(id){let x=byId(id);if(!x)return;modal('<h2>安排 '+safe(x.name)+'</h2><div class="form"><label>選擇日期<select id="chooseDay">'+days.map(d=>'<option>'+d+'</option>').join('')+'</select></label><button class="smallbtn primary full" data-action="confirm-add" data-id="'+safe(id)+'">加入行程</button></div>')}
-function addPlan(d,id){let a=data.plan[d]||(data.plan[d]=[]);if(a.includes(id)){toast('這天已經有此地點');return}a.push(id);persist();$('#modal').close();render();toast('已加入 '+d)}
+// 加入行程的預設日期：旅途中是今天，否則是行程頁目前那一天
+function chooseDefault(){const ph=typeof todayPhase==='function'?todayPhase():{};return ph.phase==='trip'?ph.day:Math.min(days.length-1,Math.max(1,typeof views!=='undefined'?views.day():1))}
+function chooseDay(id){let x=byId(id);if(!x)return;modal('<h2>安排 '+safe(x.name)+'</h2><div class="form"><label>選擇日期<select id="chooseDay">'+days.map((d,i)=>'<option'+(i===chooseDefault()?' selected':'')+'>'+d+'</option>').join('')+'</select></label><button class="smallbtn primary full" data-action="confirm-add" data-id="'+safe(id)+'">加入行程</button></div>')}
+function addPlan(d,id){let a=data.plan[d]||(data.plan[d]=[]);if(a.includes(id)){toast('這天已經有此地點');return}a.push(id);persist();$('#modal').close();if(tab==='map'&&!atlasTrip){views.paint();const s=document.querySelector('#atlas .cplan span');if(s)s.textContent='剛加入 '+d}else render();toast('已加入 '+d)}
 function pick(d){modal('<h2>'+safe(d)+' 新增地點</h2><div class="form"><label>選擇地點<select id="pickId">'+all().map(x=>'<option value="'+safe(x.id)+'">'+safe(x.area)+'｜'+safe(x.name)+'</option>').join('')+'</select></label><button class="smallbtn primary full" data-action="pick-add" data-day="'+safe(d)+'">加入</button></div>')}
 function newLink(){modal('<h2>收藏分享連結</h2><form class="form" id="linkForm"><label>店名或簡短筆記（選填）<input name="name" maxlength="120" placeholder="例如：想吃的拉麵"></label><label>IG、Threads 或地圖網址<input name="url" type="url" required placeholder="https://..."></label><p class="muted">第一版不自動解析連結，先保存為待確認項目。</p><button class="smallbtn primary full" type="submit">儲存連結</button></form>')}
 function newPlace(){modal('<h2>新增餐廳</h2><form class="form" id="placeForm"><label>店名<input name="name" required maxlength="100"></label><label>商圈<select name="area">'+['難波・道頓堀','心齋橋','新世界・天王寺','梅田・中津','天滿・谷町','其他大阪'].map(s=>'<option>'+s+'</option>').join('')+'</select></label><label>分類<input name="type" required placeholder="例如：壽司"></label><label>日幣最低預算（選填）<input name="lo" type="number" min="0" max="1000000"></label><label>地址<input name="address" required></label><label>原始連結（選填）<input name="link" type="url"></label><label>筆記<textarea name="desc" rows="2"></textarea></label><button class="smallbtn primary full" type="submit">新增至資料庫</button></form>')}

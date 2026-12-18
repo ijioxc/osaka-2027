@@ -13,7 +13,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="campus.css?v=21"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="atlas.css?v=10"></head><body>
+<link rel="stylesheet" href="campus.css?v=21"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="atlas.css?v=11"><link rel="stylesheet" href="nav.css?v=1"></head><body>
 <div id="app">
 <section class="page" id="pg0" aria-label="行程總覽">
   <div id="wk"><div id="wdays"></div><div id="wbot"><div id="whw"></div><div id="wtask"></div></div></div>
@@ -46,16 +46,18 @@
     <div class="top"><span class="mono" id="fcrumb">旅程討論 · 大阪 2027</span><button id="fback" hidden></button><button id="fclose">關閉 ✕</button></div>
     <div id="fbody"></div>
   </section>
-  <div id="dock" aria-hidden="true"></div>
-  <button id="hex" aria-label="打開設定：文字量、外觀"><i class="gl"></i><svg viewBox="0 0 40 40" aria-hidden="true"><polygon class="rim" points="20,1 37.2,10.4 37.2,29.6 20,39 2.8,29.6 2.8,10.4"/><polygon class="nut" points="20,11 27.6,15.4 27.6,24.6 20,29 12.4,24.6 12.4,15.4"/><circle class="hole" cx="20" cy="20" r="6"/></svg></button>
-  <button id="tab" aria-label="打開個人頁：收藏與分享"></button>
-  <button id="sq" aria-label="打開同行討論與投票"></button>
   <div id="veil" hidden></div>
   <aside id="drawer" aria-label="我" aria-hidden="true">
     <div class="top"><span class="mono" id="dcrumb">我 · 大阪 2027</span><button id="dclose" class="pin">關閉 ✕</button></div>
     <div id="dbody"></div>
   </aside>
-  <button id="home" hidden aria-label="返回首頁"></button>
+  <nav id="tabs" aria-label="主要分頁">
+   <button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>今天</button>
+   <button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>行程</button>
+   <button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>地點</button>
+   <button data-tab="vote"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="9.5" r="2.5"/><path d="M3 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14 14.6c.6-.2 1.3-.3 2-.3 2.3 0 4 1.5 4.5 4.2"/></svg>同行</button>
+  </nav>
+  <button id="home" hidden aria-label="返回上一層"></button>
   <div id="glass" class="mini"></div>
   <!-- 輪盤玻璃的折射：位移圖由 drawLens() 依輪盤尺寸畫，只在弧線內側一圈往圓心拉 -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lensF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="lensMap" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" scale="80" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -64,4 +66,4 @@
 </div>
 
 <dialog id="modal" class="dialog"></dialog><div id="toast" class="toast off" role="status"></div>
-<script src="app.js?v=16"></script><script src="dining.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="places.js?v=3"></script><script src="atlas.js?v=10"></script><script src="trip.js?v=2"></script><script src="views.js?v=19"></script></body></html>
+<script src="app.js?v=17"></script><script src="dining.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="places.js?v=3"></script><script src="atlas.js?v=11"></script><script src="trip.js?v=3"></script><script src="today.js?v=1"></script><script src="views.js?v=20"></script></body></html>

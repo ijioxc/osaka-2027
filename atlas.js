@@ -83,8 +83,14 @@ function mountAtlas(){
   if(p.hotel)return focusHotel()
   card.innerHTML=`<div class="ctitle">${atlasIcon(p.kind)}<div><strong>${safe(p.name)}</strong><small>${safe(p.area)} · ${safe(p.type)}</small></div><button class="cclose" aria-label="關閉地點">${atlasGlyph.close}</button></div>
    <div class="ctags"><span style="--tone:${atlasKinds[p.kind][0]}">${atlasKinds[p.kind][2]}</span><span>${safe(p.list)}清單</span>${window.L?'<span>距住宿 '+dist(hotel,p)+'</span>':''}${me?'<span>距離你 '+dist(me,p)+'</span>':''}</div>
+   <div class="cplan">${planned(p)}<button data-action="addplan" data-id="${safe(placeKey(p.cid))}">＋ 加入行程</button></div>
    <div class="cact"><a class="primary" target="_blank" rel="noopener" href="${route(p)}">從住宿搭車前往 ↗</a><a target="_blank" rel="noopener" href="${url(p)}">Google Maps ↗</a></div>`
   open(p,16)
+ }
+ // 這個地點已經排在哪幾天
+ function planned(p){
+  const id=placeKey(p.cid),on=days.map((d,i)=>(data.plan[d]||[]).includes(id)?(i?'D'+i:'抵達'):'').filter(Boolean)
+  return on.length?'<span>已排在 '+on.join('、')+'</span>':'<span>還沒排進行程</span>'
  }
  function open(p,z){
   card.querySelector('.cclose').onclick=()=>state(wide.matches?'list':'peek')

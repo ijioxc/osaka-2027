@@ -13,8 +13,8 @@ const tripMono=n=>String(n).padStart(2,'0')
 function tripStops(i){
  const xs=(data.plan[days[i]]||[]).map(byId).filter(x=>x&&x!==HOTEL)
  return xs.map((x,j)=>{
-  const c=tripSpots[x.id]
-  return {x,i,j,n:j+1,of:xs.length,key:i+'-'+x.id,sight:sights.includes(x),lat:c?.[0],lng:c?.[1],placed:!!c,done:!!data.checked?.[i+'-'+x.id]}
+  const c=tripSpots[x.id]||(x.lat!=null?[x.lat,x.lng]:null)
+  return {x,i,j,n:j+1,of:xs.length,key:i+'-'+x.id,sight:isSight(x),lat:c?.[0],lng:c?.[1],placed:!!c,done:!!data.checked?.[i+'-'+x.id]}
  })
 }
 // 符號：■ 景點、○ 美食、虛線 ○ 未定位；完成的變淡

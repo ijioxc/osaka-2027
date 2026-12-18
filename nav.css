@@ -1,0 +1,104 @@
+/* 底部四個分頁：今天、行程、地點、同行。右下角留給行程頁的日期輪盤與子頁的返回鍵 */
+:root{--tabsB:max(8px,env(safe-area-inset-bottom,0px));--tabsH:calc(var(--tabsB) + 60px)}
+#tabs{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left,0px));right:calc(var(--dz)*.25 + 8px);max-width:440px;bottom:var(--tabsB);height:52px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:18px;pointer-events:auto;
+ background:color-mix(in srgb,var(--disc) 90%,transparent);-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);box-shadow:0 0 0 .5px var(--line),0 4px 16px var(--glsh)}
+/* 分頁列後面一條實心底，下面的頁面內容不會從玻璃透出來 */
+#tabs::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:-8px;bottom:-60px;background:var(--bg)}
+#tabs button{position:relative;border:0;background:none;display:grid;place-items:center;align-content:center;gap:2px;min-height:44px;padding:0;font-size:11px;color:var(--mute);cursor:pointer}
+#tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current=page]{color:var(--fg);font-weight:700}
+#tabs [aria-current=page]::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--hot)}
+#tabs button:focus-visible{outline:2px solid var(--hot);outline-offset:-4px;border-radius:14px}
+#tabs.under{visibility:hidden}
+/* 輪盤蓋在分頁列的實心底上面 */
+#glass,#dial,#mini,#home{z-index:6}
+#dial.mid,#dial:not(.mini){z-index:7}
+
+/* 分頁的內容停在分頁列上方 */
+.page{padding-bottom:calc(var(--tabsH) + 4px)!important}
+#stage #drawer,#stage #drawer:has(#atlas){bottom:var(--tabsH);height:auto}
+#stage #drawer{clip-path:circle(0 at var(--ox) 100%)}
+#stage #drawer.on{clip-path:circle(150% at var(--ox) 100%)}
+#stage #drawer:has(#atlas){clip-path:none}
+#drawer>.top #dclose[hidden]{display:none}
+/* 地點分頁是一級分頁：不需要返回箭頭 */
+#dbody #atlas:not(.trip) .aback{display:none}
+#dbody #atlas:not(.trip) .afilter input{margin-left:4px}
+
+/* 地圖卡片：加入行程 */
+#dbody #atlas .cplan{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px;font-size:13px;color:var(--sub)}
+#dbody #atlas .cplan button{flex:none;height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:18px;background:#fff;font-size:14px;font-weight:650}
+
+/* 週總覽：格子裡寫店名，景點方角、美食圓角 */
+#app #pg0 #wdays .blockhalf .wb{width:calc(100% - 4px);max-width:48px;border-radius:12px;padding:3px 2px;color:var(--fg)}
+#app #pg0 #wdays .blockhalf .wb.sq{border-radius:4px;box-shadow:inset 0 0 0 1.2px var(--fg)}
+#app #pg0 #wdays .blockhalf .wb.ex{color:var(--bg)}
+#app #pg0 #wdays .blockhalf .wb.done{color:var(--past)}
+#app #pg0 #wdays .blockhalf .wb span{writing-mode:horizontal-tb;text-orientation:mixed;max-height:none;max-width:100%;font:600 10.5px/1.15 var(--sans);letter-spacing:0;white-space:normal;overflow:hidden;overflow-wrap:anywhere;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+
+/* 復原的提示要能點 */
+.toast:has(button){pointer-events:auto}
+.toast .undo{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;margin-left:6px;cursor:pointer}
+
+/* 今天 */
+.tdy{max-width:520px;margin:0 auto}
+.tcount{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.tcount .num{font:800 64px/1 var(--dot)}
+.tcount b{font-size:17px}
+.tdsub{color:var(--mute);font-size:13px;margin:6px 0 14px}
+.th{font:600 12px var(--mono);color:var(--mute);margin:26px 0 6px;letter-spacing:.02em}
+.ttodo button,.tbars button{display:grid;width:100%;border:0;background:none;text-align:left;cursor:pointer;color:var(--fg)}
+.ttodo button{grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:11px 0;border-top:1px solid var(--line);min-height:52px}
+.ttodo button b{font-size:15px}
+.ttodo button small{grid-column:1;color:var(--mute);font-size:13px}
+.ttodo button span{grid-row:1/3;grid-column:2;color:var(--mute);font-size:18px}
+.ttodo button.first b{color:var(--hot)}
+.tbars button{grid-template-columns:52px 1fr 20px;align-items:center;gap:10px;min-height:36px;font-size:13px}
+.tbars i{height:6px;border-radius:3px;background:var(--rail);overflow:hidden}
+.tbars i b{display:block;height:100%;background:var(--fg);border-radius:3px}
+.tbars em{font:800 14px var(--dot);font-style:normal;text-align:right}
+.tbars em.zero{color:var(--hot)}
+.tdy .add,.tdy a.add{display:flex;align-items:center;justify-content:center;margin-top:22px;text-decoration:none}
+
+.tnow{background:var(--fg);color:var(--bg);border-radius:18px;padding:16px 16px 14px}
+.tnow .lb{display:flex;justify-content:space-between;font:600 11px var(--mono);opacity:.72}
+.tnow h2{font-size:26px;line-height:1.15;margin:6px 0 4px}
+.tnow p{font-size:13px;opacity:.8}
+.tnow .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tnow .row>*{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:none;color:inherit;font-size:14px;font-weight:650;text-decoration:none;cursor:pointer}
+.tnow .row .hot{background:var(--hot);border-color:var(--hot);color:#fff}
+
+.tline{margin-top:16px}
+.tl{display:grid;grid-template-columns:38px 16px 1fr;column-gap:8px;position:relative}
+.tl::before{content:"";position:absolute;left:53px;top:0;bottom:0;width:1.5px;background:var(--rail)}
+.tl .tt{font-size:12px;color:var(--mute);padding-top:12px}
+.tl .tmark{position:relative;z-index:1;margin-top:14px;justify-self:center}
+.tl button{border:0;background:none;text-align:left;padding:9px 0;min-height:44px;cursor:pointer;color:var(--fg)}
+.tl button b{display:block;font-size:15px;line-height:1.3}
+.tl button small{color:var(--mute);font-size:12px}
+.tl.done button b{color:var(--past);text-decoration:line-through}
+.tl.now button b{color:var(--hot)}
+.tl.empty button small{color:var(--hot)}
+.tl.empty button:disabled small{color:var(--dim)}
+.tmark{display:block;width:10px;height:10px;border-radius:50%;border:1.8px solid var(--fg);background:var(--bg);box-sizing:border-box}
+.tmark.sq{border-radius:1px}
+.tmark.home{background:var(--fg)}
+.tmark.done{background:var(--past);border-color:var(--past)}
+.tmark.open{border-style:dashed;border-color:var(--hot)}
+.tl.now .tmark{background:var(--hot);border-color:var(--hot)}
+.tnear>div{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.tnear a{flex:1;min-width:0;padding:10px 0;text-decoration:none;color:var(--fg)}
+.tnear a b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnear a small{color:var(--mute);font-size:12px}
+.tnear button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;font-size:18px;cursor:pointer;color:var(--fg)}
+.tnote{color:var(--mute);font-size:12px;margin-top:8px;text-align:center}
+.tflight{padding-top:0}
+.tprev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:34px;padding-top:12px;border-top:1px dashed var(--line)}
+.tprev.days{margin-top:8px;padding-top:0;border:0}
+.tprev small{color:var(--mute);font-size:12px;margin-right:4px}
+.tprev button{border:1px solid var(--line);background:none;border-radius:16px;padding:0 12px;min-height:34px;font-size:13px;cursor:pointer;color:var(--fg)}
+#dbody .tprev button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* 同行頁上方：設定、收藏 */
+.gtop{display:flex;gap:8px;margin-bottom:14px}
+.gtop button{border:1px solid var(--line);background:none;border-radius:18px;min-height:40px;padding:0 14px;font-size:14px;cursor:pointer;color:var(--fg)}
